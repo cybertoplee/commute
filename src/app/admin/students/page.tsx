@@ -45,7 +45,6 @@ export default function StudentManagementPage() {
   // Face Registration State
   const [isModelLoaded, setIsModelLoaded] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
-  const [isCameraOn, setIsCameraOn] = useState(false);
   const [faceStatus, setFaceStatus] = useState('');
   const [newFaceVector, setNewFaceVector] = useState<string | null>(null);
   const [newProfileImage, setNewProfileImage] = useState<string | null>(null);
@@ -146,7 +145,7 @@ export default function StudentManagementPage() {
         return;
       }
       
-      if (!videoRef.current || videoRef.current.readyState < 2 || !videoRef.current.videoWidth || !videoRef.current.videoHeight) {
+      if (videoRef.current.readyState < 2) {
         if (isActive) timeoutId = setTimeout(trackFace, 150);
         return;
       }
@@ -205,7 +204,7 @@ export default function StudentManagementPage() {
     if (!videoRef.current || !isModelLoaded) return;
     
     // 비디오가 실제로 재생 중인지 확인
-    if (videoRef.current.readyState < 2 || !videoRef.current.videoWidth || !videoRef.current.videoHeight) {
+    if (videoRef.current.readyState < 2) {
       setFaceStatus('카메라가 준비될 때까지 잠시만 기다려 주세요.');
       return;
     }
@@ -270,17 +269,10 @@ export default function StudentManagementPage() {
 
   const fetchData = async () => {
     setLoading(true);
-      // Load custom fields; if table does not exist, treat as empty.
-      let customFieldsRows: any[] = [];
-      try {
-        const fieldsRes = await queryTable('custom_fields');
-        customFieldsRows = fieldsRes.rows || [];
-      } catch (e) {
-        console.warn('custom_fields table missing or load error:', e);
-      }
-      setCustomFields(customFieldsRows);
+    try {
+      const fieldsRes = await queryTable('custom_fields');
+      setCustomFields(fieldsRes.rows || []);
 
-      // Load class mapping
       const classesRes = await queryTable('student_classes');
       const cmap: Record<number, string> = {};
       classesRes.rows?.forEach((cls: any) => {
@@ -290,7 +282,11 @@ export default function StudentManagementPage() {
 
       const res = await queryTable('students');
       setStudents(res.rows || []);
+    } catch (err) {
+      console.error('데이터 로드 실패:', err);
+    } finally {
       setLoading(false);
+    }
   };
 
   const handleAddField = async () => {
@@ -352,7 +348,12 @@ export default function StudentManagementPage() {
     setClasses([]);
     fetchClasses();
     
-    setIsCameraOn(false);
+    // Increase delay to 1000ms to ensure modal animation is complete
+    setTimeout(() => {
+      if (document.visibilityState === 'visible') {
+        startVideo();
+      }
+    }, 1000);
   };
 
   const [classes, setClasses] = useState<{id: number, name: string}[]>([]);
@@ -366,7 +367,6 @@ export default function StudentManagementPage() {
   };
 
   const closeEdit = () => {
-    setIsCameraOn(false);
     stopVideo();
     setEditingStudent(null);
   };
@@ -500,15 +500,15 @@ export default function StudentManagementPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '48px' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <h2 translate="no" className="notranslate" style={{ fontSize: '40px', fontWeight: 900, color: '#0F172A', margin: 0, letterSpacing: '-0.05em' }}>전체 회원 관리</h2>
+          <h2 style={{ fontSize: '40px', fontWeight: 900, color: '#0F172A', margin: 0, letterSpacing: '-0.05em' }}>전체 관원 관리</h2>
         </div>
         
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
           <div style={{ display: 'flex', backgroundColor: '#F1F5F9', padding: '4px', borderRadius: '16px' }}>
             {[
-              { id: 'ACTIVE', label: '재직중' },
-              { id: 'ON_HOLD', label: '휴직중' },
-              { id: 'DISCHARGED', label: '퇴직중' }
+              { id: 'ACTIVE', label: '재원생' },
+              { id: 'ON_HOLD', label: '휴관생' },
+              { id: 'DISCHARGED', label: '퇴관생' }
             ].map(tab => (
               <button 
                 key={tab.id}
@@ -604,22 +604,22 @@ export default function StudentManagementPage() {
         <div className="py-40 text-center bg-white/40 backdrop-blur-xl rounded-[48px] border-2 border-dashed border-white shadow-[0_8px_32px_rgba(0,0,0,0.02)]">
           <div className="flex justify-center mb-4"><Inbox size={48} strokeWidth={1} className="text-slate-400" /></div>
           <p className="text-xl font-black text-slate-400">
-            {statusFilter === 'ACTIVE' ? '재직중' : statusFilter === 'ON_HOLD' ? '휴직중' : '퇴직중'} 검색 결과가 없습니다.
+            {statusFilter === 'ACTIVE' ? '재원생 중' : statusFilter === 'ON_HOLD' ? '휴관생 중' : '퇴관생 중'} 검색 결과가 없습니다.
           </p>
         </div>
       ) : (
         <div className="bg-white/80 backdrop-blur-2xl rounded-[48px] border border-white shadow-[0_20px_40px_-12px_rgba(0,0,0,0.05)] overflow-hidden">
-          <div className="overflow-y-auto max-h-[600px] custom-scrollbar relative border-b border-slate-100">
+          <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="sticky top-0 bg-white/95 backdrop-blur-sm z-10 shadow-sm">
-                <tr className="border-b border-slate-100">
-                  <th className="px-6 py-4 font-black text-[13px] text-slate-400 uppercase tracking-widest">상태 / 이름 / 알림</th>
-                  <th className="px-6 py-4 font-black text-[13px] text-slate-400 uppercase tracking-widest">수련반</th>
-                  <th className="px-6 py-4 font-black text-[13px] text-slate-400 uppercase tracking-widest">생년월일</th>
-                  <th className="px-6 py-4 font-black text-[13px] text-slate-400 uppercase tracking-widest">보호자 정보</th>
-                  <th className="px-6 py-4 font-black text-[13px] text-slate-400 uppercase tracking-widest">메모</th>
-                  {customFields.map(field => <th key={field.id} className="px-6 py-4 font-black text-[13px] text-slate-400 uppercase tracking-widest">{field.display_name}</th>)}
-                  <th className="px-6 py-4 font-black text-[13px] text-slate-400 uppercase tracking-widest text-center">관리</th>
+              <thead>
+                <tr className="border-b border-white">
+                  <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">상태 / 이름 / 알림</th>
+                  <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">수련반</th>
+                  <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">생년월일</th>
+                  <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">보호자 정보</th>
+                  <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">메모</th>
+                  {customFields.map(field => <th key={field.id} className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">{field.display_name}</th>)}
+                  <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest text-center">관리</th>
                 </tr>
               </thead>
               <tbody>
@@ -639,7 +639,7 @@ export default function StudentManagementPage() {
                   })
                   .map((student) => (
                   <tr key={student.id} className={`group border-b border-slate-50 hover:bg-slate-50/50 transition-colors ${student.status !== 'ACTIVE' && student.status ? 'opacity-70 grayscale-[0.5]' : ''}`}>
-                    <td className="px-6 py-3">
+                    <td className="p-8">
                       <div className="flex items-center gap-4">
                         <div className="flex flex-col gap-1 items-center">
                           <div 
@@ -658,11 +658,11 @@ export default function StudentManagementPage() {
                           <div className="flex items-center gap-2 mb-1">
                             <p className="font-black text-slate-900 text-lg leading-none">{student.name}</p>
                             {student.status === 'ON_HOLD' ? (
-                              <span className="text-[10px] font-black bg-amber-100 text-amber-600 px-2 py-0.5 rounded-md">휴직</span>
+                              <span className="text-[10px] font-black bg-amber-100 text-amber-600 px-2 py-0.5 rounded-md">휴관</span>
                             ) : student.status === 'DISCHARGED' ? (
-                              <span className="text-[10px] font-black bg-red-100 text-red-600 px-2 py-0.5 rounded-md">퇴직</span>
+                              <span className="text-[10px] font-black bg-red-100 text-red-600 px-2 py-0.5 rounded-md">퇴관</span>
                             ) : (
-                              <span className="text-[10px] font-black bg-blue-100 text-blue-600 px-2 py-0.5 rounded-md">재직</span>
+                              <span className="text-[10px] font-black bg-blue-100 text-blue-600 px-2 py-0.5 rounded-md">재원</span>
                             )}
                           </div>
                           <p className="text-[10px] font-black text-blue-500 uppercase tracking-tighter">{student.rank || '일반'}</p>
@@ -670,30 +670,30 @@ export default function StudentManagementPage() {
                         <div className="flex flex-col gap-1.5 ml-3 border-l border-slate-100 pl-3">
                           {student.receive_sms_in === 'true' && (
                             <span style={{ backgroundColor: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', padding: '2px 8px', borderRadius: '8px', fontSize: '10px', fontWeight: 900, whiteSpace: 'nowrap', display: 'inline-block', textAlign: 'center' }}>
-                              출근알림
+                              등원 알림
                             </span>
                           )}
                           {student.receive_sms_out === 'true' && (
                             <span style={{ backgroundColor: '#FFF7ED', color: '#EA580C', border: '1px solid #FED7AA', padding: '2px 8px', borderRadius: '8px', fontSize: '10px', fontWeight: 900, whiteSpace: 'nowrap', display: 'inline-block', textAlign: 'center' }}>
-                              퇴근알림
+                              하원 알림
                             </span>
                           )}
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-3 font-black text-blue-600">
+                    <td className="p-8 font-black text-blue-600">
                       <span className="bg-blue-50 px-3 py-1 rounded-lg border border-blue-100">{classMap[student.class_id] || '미배정'}</span>
                     </td>
-                    <td className="px-6 py-3 font-bold text-slate-600">{student.birth_date || '-'}</td>
-                    <td className="px-6 py-3">
+                    <td className="p-8 font-bold text-slate-600">{student.birth_date || '-'}</td>
+                    <td className="p-8">
                       <p className="font-bold text-slate-700">{student.parent_name || '-'}</p>
                       <p className="text-xs font-medium text-slate-400">{student.parent_phone || '-'}</p>
                     </td>
-                    <td className="px-6 py-3">
+                    <td className="p-8">
                       <p className="text-sm text-slate-500 font-medium max-w-[200px] truncate">{student.memo || '-'}</p>
                     </td>
-                    {customFields.map(field => <td key={field.id} className="px-6 py-3 text-slate-600 font-medium">{student[field.field_name] || '-'}</td>)}
-                    <td className="px-6 py-3">
+                    {customFields.map(field => <td key={field.id} className="p-8 text-slate-600 font-medium">{student[field.field_name] || '-'}</td>)}
+                    <td className="p-8">
                       <div style={{ display: 'flex', justifyContent: 'center', gap: '12px' }}>
                         <button 
                           onClick={() => startEdit(student)} 
@@ -897,7 +897,7 @@ export default function StudentManagementPage() {
                             onChange={(e) => setEditFormData({...editFormData, receive_sms_in: e.target.checked})}
                             className="w-5 h-5 rounded text-blue-600 focus:ring-blue-500 cursor-pointer disabled:cursor-not-allowed"
                           />
-                          <span className="font-bold text-slate-700 text-sm whitespace-nowrap">출근 받기</span>
+                          <span className="font-bold text-slate-700 text-sm whitespace-nowrap">등원 받기</span>
                         </label>
                         <label className={`flex-1 flex items-center justify-center gap-2 bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 transition-all shadow-sm h-[56px] box-border ${canEnableSms ? 'hover:bg-slate-100 cursor-pointer' : 'opacity-50 cursor-not-allowed'}`}>
                           <input
@@ -907,18 +907,18 @@ export default function StudentManagementPage() {
                             onChange={(e) => setEditFormData({...editFormData, receive_sms_out: e.target.checked})}
                             className="w-5 h-5 rounded text-blue-600 focus:ring-blue-500 cursor-pointer disabled:cursor-not-allowed"
                           />
-                          <span className="font-bold text-slate-700 text-sm whitespace-nowrap">퇴근 받기</span>
+                          <span className="font-bold text-slate-700 text-sm whitespace-nowrap">하원 받기</span>
                         </label>
                       </div>
                     </div>
                   );
                 })()}
                 <div className="flex flex-col gap-2 group">
-                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">직책/직급</label>
+                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">급/단</label>
                   <input type="text" value={editFormData.rank} onChange={(e) => setEditFormData({...editFormData, rank: e.target.value})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold text-slate-900 focus:border-blue-500 focus:bg-white outline-none transition-all" />
                 </div>
                 <div className="flex flex-col gap-2 group">
-                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">소속</label>
+                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">반 선택</label>
                   <select value={editFormData.class_id} onChange={(e) => setEditFormData({...editFormData, class_id: e.target.value})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold text-slate-900 focus:border-blue-500 focus:bg-white outline-none transition-all appearance-none cursor-pointer">
                     {classes.map(cls => <option key={cls.id} value={cls.id}>{cls.name}</option>)}
                   </select>
@@ -1002,7 +1002,7 @@ export default function StudentManagementPage() {
                     style={{ 
                       transform: `scaleX(-1) scale(${zoom})`, 
                       transformOrigin: 'center',
-                      display: (pendingCapture || (newProfileImage && !isCapturing) || !isCameraOn) ? 'none' : 'block' 
+                      display: (pendingCapture || (newProfileImage && !isCapturing)) ? 'none' : 'block' 
                     }} 
                     className="w-full h-full object-cover opacity-90 transition-transform duration-200" 
                   />
@@ -1011,18 +1011,12 @@ export default function StudentManagementPage() {
                     style={{ 
                       transform: `scaleX(-1) scale(${zoom})`, 
                       transformOrigin: 'center',
-                      display: (pendingCapture || (newProfileImage && !isCapturing) || !isCameraOn) ? 'none' : 'block' 
+                      display: (pendingCapture || (newProfileImage && !isCapturing)) ? 'none' : 'block' 
                     }} 
                     className="absolute top-0 left-0 w-full h-full object-cover transition-transform duration-200 pointer-events-none" 
                   />
                   {(pendingCapture || (newProfileImage && !isCapturing)) && (
                     <img src={pendingCapture ? pendingCapture.image : (newProfileImage || '')} className="w-full h-full object-cover" alt="Captured" />
-                  )}
-                  {!isCameraOn && !pendingCapture && !(newProfileImage && !isCapturing) && (
-                    <div className="absolute inset-0 bg-slate-900 flex flex-col items-center justify-center text-slate-500">
-                      <Camera size={48} className="mb-4 opacity-20" />
-                      <span className="text-sm font-black tracking-widest uppercase">카메라 꺼짐</span>
-                    </div>
                   )}
                   {isCapturing && (
                     <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center">
@@ -1032,13 +1026,11 @@ export default function StudentManagementPage() {
                       </div>
                     </div>
                   )}
-                  {isCameraOn && (
-                    <div className="absolute top-0 left-0 w-full h-1 bg-blue-500/50 shadow-[0_0_20px_rgba(59,130,246,1)] animate-scan z-10"></div>
-                  )}
+                  <div className="absolute top-0 left-0 w-full h-1 bg-blue-500/50 shadow-[0_0_20px_rgba(59,130,246,1)] animate-scan z-10"></div>
                 </div>
 
                 {/* Zoom Slider */}
-                {(!pendingCapture && !(newProfileImage && !isCapturing) && isCameraOn) && (
+                {(!pendingCapture && !(newProfileImage && !isCapturing)) && (
                   <div className="flex items-center gap-4 bg-[#1E293B] p-4 rounded-2xl border border-white/5">
                     <span className="text-xs font-black text-slate-400">줌</span>
                     <input 
@@ -1065,22 +1057,9 @@ export default function StudentManagementPage() {
                       </button>
                     </div>
                   ) : (
-                    <div className="flex flex-col gap-4">
-                      {isCameraOn ? (
-                        <div className="flex gap-4">
-                          <button onClick={() => { setIsCameraOn(false); stopVideo(); }} className="flex-1 bg-red-600/20 text-red-500 border border-red-500/50 py-4 rounded-[24px] font-black text-base hover:bg-red-600/30 active:scale-95 transition-all flex items-center justify-center gap-2">
-                            카메라 끄기
-                          </button>
-                          <button onClick={handleCaptureFace} disabled={isCapturing} className="flex-[2] bg-white text-slate-900 py-4 rounded-[24px] font-black text-lg hover:bg-blue-50 active:scale-95 transition-all flex items-center justify-center gap-3 shadow-xl">
-                            <Camera size={24} /> {editingStudent.face_vector ? '얼굴 다시 촬영' : '새 얼굴 촬영'}
-                          </button>
-                        </div>
-                      ) : (
-                        <button onClick={() => { setIsCameraOn(true); startVideo(); }} className="w-full bg-blue-600/20 text-blue-400 border border-blue-500/50 py-6 rounded-[24px] font-black text-lg hover:bg-blue-600/30 active:scale-95 transition-all flex items-center justify-center gap-3 shadow-xl">
-                          <Camera size={24} /> 카메라 켜기
-                        </button>
-                      )}
-                    </div>
+                    <button onClick={handleCaptureFace} disabled={isCapturing} className="w-full bg-white text-slate-900 py-6 rounded-[24px] font-black text-lg hover:bg-blue-50 active:scale-95 transition-all flex items-center justify-center gap-3 shadow-xl">
+                      <Camera size={24} /> {editingStudent.face_vector ? '얼굴 다시 촬영' : '새 얼굴 촬영'}
+                    </button>
                   )}
                   <p className="text-slate-500 text-[11px] text-center font-bold leading-relaxed uppercase tracking-wider">
                     정면을 응시하면 자동으로 특징을 분석합니다.<br/>촬영된 사진은 프로필로 자동 등록됩니다.
@@ -1090,7 +1069,7 @@ export default function StudentManagementPage() {
 
               <div className="relative z-10 pt-10 flex flex-col gap-5">
                 <button onClick={handleUpdate} className="w-full bg-blue-600 text-white py-6 rounded-[32px] font-black text-xl hover:bg-blue-500 shadow-[0_25px_50px_-12px_rgba(37,99,235,0.4)] active:scale-95 transition-all border border-blue-400/20">수정 내용 저장하기</button>
-                <button onClick={closeEdit} className="w-full py-4 text-slate-500 font-black hover:text-slate-300 transition-colors uppercase tracking-widest text-[11px]">나가기</button>
+                <button onClick={closeEdit} className="w-full py-4 text-slate-500 font-black hover:text-slate-300 transition-colors uppercase tracking-widest text-[11px]">수정 취소</button>
               </div>
             </div>
           </div>

@@ -112,7 +112,7 @@ export default function ClientRegisterForm({ classes, customFields, error }: { c
 
       const faceapi = (window as any).faceapi;
       const detections = await faceapi
-        .detectSingleFace(tempCanvas, new faceapi.TinyFaceDetectorOptions({ scoreThreshold: 0.5 }))
+        .detectSingleFace(tempCanvas, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.3 }))
         .withFaceLandmarks()
         .withFaceDescriptor();
 

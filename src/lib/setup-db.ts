@@ -1,11 +1,28 @@
-import { createTable, queryTable, insertRows, deleteTable } from '../../egdesk-helpers';
+import { createTable, queryTable, insertRows, deleteTable, listTables } from '../../egdesk-helpers';
 
 export async function setupDatabase() {
   console.log('Starting database setup...');
 
+  // Clean metadata first if they exist to prevent UNIQUE constraint failures
+  try {
+    const res = await listTables();
+    const tablesToReset = ['classes', 'students', 'attendance_logs', 'payment_records', 'student_classes', 'custom_fields', 'tkd_system_settings'];
+    for (const tableName of tablesToReset) {
+      if (res.tables?.find((t: any) => t.tableName === tableName)) {
+        console.log(`Deleting existing metadata for ${tableName} to prevent conflict...`);
+        try {
+          await deleteTable(tableName);
+        } catch (e: any) {
+          console.error(`Error deleting ${tableName}:`, e.message);
+        }
+      }
+    }
+  } catch (e: any) {
+    console.error('Error listing tables for cleanup:', e.message);
+  }
+
   // 1. Classes Table
   try {
-    try { await deleteTable('classes'); } catch (e) {}
     await createTable('수업 정보', [
       { name: 'id', type: 'INTEGER', notNull: true },
       { name: 'name', type: 'TEXT', notNull: true },
@@ -19,7 +36,6 @@ export async function setupDatabase() {
 
   // 2. Students Table
   try {
-    try { await deleteTable('students'); } catch (e) {}
     await createTable('학생 명단', [
       { name: 'id', type: 'INTEGER', notNull: true },
       { name: 'name', type: 'TEXT', notNull: true },
@@ -28,12 +44,9 @@ export async function setupDatabase() {
       { name: 'birth_date', type: 'TEXT' },
       { name: 'rank', type: 'TEXT' },
       { name: 'memo', type: 'TEXT' },
-      { name: 'face_vector', type: 'TEXT' },
+      { name: 'face_vector', type: 'TEXT' }, // JSON string of embeddings
       { name: 'profile_image', type: 'TEXT' },
       { name: 'class_id', type: 'INTEGER' },
-      { name: 'status', type: 'TEXT', defaultValue: 'ACTIVE' },
-      { name: 'receive_sms_in', type: 'TEXT', defaultValue: 'true' },
-      { name: 'receive_sms_out', type: 'TEXT', defaultValue: 'true' },
     ], { tableName: 'students', uniqueKeyColumns: ['id'] });
     console.log('Table "students" created.');
   } catch (e: any) {
@@ -42,7 +55,6 @@ export async function setupDatabase() {
 
   // 3. Attendance Logs Table
   try {
-    try { await deleteTable('attendance_logs'); } catch (e) {}
     await createTable('출결 기록', [
       { name: 'id', type: 'INTEGER', notNull: true },
       { name: 'student_id', type: 'INTEGER', notNull: true },
@@ -58,7 +70,6 @@ export async function setupDatabase() {
 
   // 4. Payment Records Table
   try {
-    try { await deleteTable('payment_records'); } catch (e) {}
     await createTable('수납 기록', [
       { name: 'id', type: 'INTEGER', notNull: true },
       { name: 'student_id', type: 'INTEGER' },
@@ -74,7 +85,6 @@ export async function setupDatabase() {
 
   // 5. Student Classes Table
   try {
-    try { await deleteTable('student_classes'); } catch (e) {}
     await createTable('반 관리', [
       { name: 'id', type: 'INTEGER', notNull: true },
       { name: 'name', type: 'TEXT', notNull: true },
@@ -97,7 +107,6 @@ export async function setupDatabase() {
 
   // 6. Custom Fields Table
   try {
-    try { await deleteTable('custom_fields'); } catch (e) {}
     await createTable('사용자 정의 필드', [
       { name: 'id', type: 'INTEGER', notNull: true },
       { name: 'field_name', type: 'TEXT', notNull: true },
@@ -110,7 +119,6 @@ export async function setupDatabase() {
 
   // 7. System Settings Table
   try {
-    try { await deleteTable('tkd_system_settings'); } catch (e) {}
     await createTable('태권도 시스템 설정', [
       { name: 'key', type: 'TEXT', notNull: true },
       { name: 'value', type: 'TEXT' }
@@ -123,53 +131,11 @@ export async function setupDatabase() {
         { key: 'attendance_refresh_interval', value: '1' },
         { key: 'attendance_auto_checkout_minutes', value: '10' },
         { key: 'sms_enabled', value: 'false' },
-        { key: 'sms_template_in', value: '[EGDesk 플랫폼] {name} 회원이 {time}에 출근하였습니다.' },
-        { key: 'sms_template_out', value: '[EGDesk 플랫폼] {name} 회원이 {time}에 퇴근하였습니다.' }
+        { key: 'sms_template_in', value: '[EG태권도] {name} 학생이 {time}에 등원하였습니다.' },
+        { key: 'sms_template_out', value: '[EG태권도] {name} 학생이 {time}에 하원하였습니다.' }
       ]);
     }
     console.log('Table "tkd_system_settings" created and initialized.');
-  } catch (e: any) {
-    console.error('Error during setup step:', e.message);
-  }
-
-  // 8. CCTV Records Table
-  try {
-    await createTable('CCTV 녹화 기록', [
-      { name: 'id', type: 'INTEGER', notNull: true },
-      { name: 'date', type: 'TEXT', notNull: true },
-      { name: 'filename', type: 'TEXT', notNull: true },
-      { name: 'size', type: 'TEXT', notNull: true },
-      { name: 'url', type: 'TEXT' },
-    ], { tableName: 'cctv_records', uniqueKeyColumns: ['id'] });
-    console.log('Table "cctv_records" created.');
-  } catch (e: any) {
-    console.error('Error during setup step:', e.message);
-  }
-
-  // 9. CCTV Events Table
-  try {
-    await createTable('CCTV 이상 감지', [
-      { name: 'id', type: 'INTEGER', notNull: true },
-      { name: 'timestamp', type: 'TEXT', notNull: true },
-      { name: 'type', type: 'TEXT', notNull: true },
-      { name: 'snapshot', type: 'TEXT' },
-      { name: 'video_url', type: 'TEXT' },
-    ], { tableName: 'cctv_events', uniqueKeyColumns: ['id'] });
-    console.log('Table "cctv_events" created.');
-  } catch (e: any) {
-    console.error('Error during setup step:', e.message);
-  }
-
-  // 10. tkd_usage_logs Table
-  try {
-    try { await deleteTable('tkd_usage_logs'); } catch (e) {}
-    await createTable('사용량 통계 로그', [
-      { name: 'id', type: 'INTEGER', notNull: true },
-      { name: 'type', type: 'TEXT', notNull: true },
-      { name: 'timestamp', type: 'TEXT', notNull: true },
-      { name: 'student_id', type: 'INTEGER' }
-    ], { tableName: 'tkd_usage_logs', uniqueKeyColumns: ['id'] });
-    console.log('Table "tkd_usage_logs" created.');
   } catch (e: any) {
     console.error('Error during setup step:', e.message);
   }
