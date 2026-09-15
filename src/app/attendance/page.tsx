@@ -536,44 +536,27 @@ export default function AttendanceMonitorPage() {
       {/* UI Overlay */}
       <div className="absolute inset-0 flex flex-col justify-between p-6 md:p-16 pointer-events-none z-20">
         {/* Top Bar - Glassmorphism */}
+        {/* Top Bar - Glassmorphism */}
         <div className="flex flex-col md:flex-row justify-between items-start gap-4">
-          <Link href="/" className="flex flex-col items-start gap-0.5 cursor-pointer no-underline hover:opacity-80 transition-opacity">
-            <div className="text-lg md:text-2xl font-bold text-white tracking-tight opacity-80">
-              {currentDate}
+          <div className="flex flex-col items-start gap-4">
+            <button
+              onClick={() => window.history.back()}
+              className="pointer-events-auto bg-transparent hover:bg-slate-900/50 text-blue-400 px-5 py-2 rounded-full border border-slate-700 backdrop-blur-md transition-all text-xs md:text-sm font-bold active:scale-95 flex items-center gap-2 whitespace-nowrap"
+            >
+              <span>이전</span>
+            </button>
+            <div className="flex flex-col items-start gap-1 cursor-default">
+              <div className="text-base md:text-xl font-bold text-white tracking-tight opacity-80">
+                {currentDate}
+              </div>
+              <div className="text-3xl md:text-5xl font-black text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.2)] tracking-tighter tabular-nums leading-none">
+                {currentTime}
+              </div>
             </div>
-            <div className="text-6xl md:text-9xl font-black text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.2)] tracking-tighter tabular-nums leading-none">
-              {currentTime}
-            </div>
-          </Link>
+          </div>
           
           <div className="flex flex-col items-end gap-2 md:gap-4 w-full md:w-auto">
             <div className="hidden md:flex items-center gap-2 md:gap-3 w-full md:w-auto overflow-x-auto no-scrollbar">
-              <Link
-                href="/admin/students/register"
-                className="pointer-events-auto bg-slate-900/80 hover:bg-slate-900 text-white px-5 py-3 md:px-8 md:py-4 rounded-full border border-white/20 backdrop-blur-md transition-all text-xs md:text-base font-bold shadow-2xl active:scale-95 flex items-center gap-2 no-underline whitespace-nowrap"
-              >
-                <UserPlus className="w-4 h-4 md:w-5 md:h-5" strokeWidth={2.5} /> <span>신규 등록</span>
-              </Link>
-
-              <button 
-                onClick={() => {
-                  if (!document.fullscreenElement) {
-                    document.documentElement.requestFullscreen();
-                  } else {
-                    document.exitFullscreen();
-                  }
-                }}
-                className="pointer-events-auto bg-white/10 hover:bg-white/20 text-white px-5 py-3 md:px-8 md:py-4 rounded-full border border-white/20 backdrop-blur-md transition-all text-xs md:text-base font-bold shadow-lg active:scale-95 flex items-center gap-2 whitespace-nowrap"
-              >
-                <MonitorPlay className="w-4 h-4 md:w-5 md:h-5" strokeWidth={2.5} /> <span>전체 화면</span>
-              </button>
-
-              <Link
-                href="/"
-                className="pointer-events-auto bg-slate-900/80 hover:bg-slate-900 text-white px-5 py-3 md:px-8 md:py-4 rounded-full border border-white/20 backdrop-blur-md transition-all text-xs md:text-base font-bold shadow-2xl active:scale-95 flex items-center gap-2 no-underline whitespace-nowrap"
-              >
-                <Home className="w-4 h-4 md:w-5 md:h-5" strokeWidth={2.5} />
-              </Link>
             </div>
             
             {!isModelLoaded && (
@@ -607,7 +590,7 @@ export default function AttendanceMonitorPage() {
             </div>
             <div className="flex items-baseline gap-3 md:gap-5 mb-[-2px] md:mb-[-5px]">
               <h2 className="text-sm md:text-xl font-black text-white uppercase tracking-[0.2em] leading-none pb-2 md:pb-3 m-0">오늘 출근</h2>
-              <span className="text-5xl md:text-8xl font-black text-white leading-none tracking-tighter">{todayCount}</span>
+              <span className="text-4xl md:text-6xl font-black text-emerald-400 leading-none tracking-tighter">{todayCount}</span>
             </div>
           </div>
           <div className="flex gap-4 md:gap-6 overflow-x-auto pb-4 no-scrollbar mask-fade-right">

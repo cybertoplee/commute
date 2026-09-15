@@ -263,14 +263,14 @@ export default function ClientRegisterForm({ classes, customFields, error }: { c
               />
             </div>
 
-            {/* 수련 및 알림 설정 */}
+            {/* 소속/부서 및 알림 설정 */}
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-bold text-slate-800 ml-1">수련반 선택</label>
+              <label className="text-sm font-bold text-slate-800 ml-1">소속/부서 선택</label>
               <select 
                 name="class_id"
                 className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3.5 text-base font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all appearance-none"
               >
-                {classes.length === 0 ? <option value="">반 정보 없음</option> : null}
+                {classes.length === 0 ? <option value="">부서 정보 없음</option> : null}
                 {classes.map(c => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
@@ -278,11 +278,11 @@ export default function ClientRegisterForm({ classes, customFields, error }: { c
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-bold text-slate-800 ml-1">급/단</label>
+              <label className="text-sm font-bold text-slate-800 ml-1">직책/직무</label>
               <input 
                 type="text" 
                 name="rank" 
-                placeholder="예: 1급, 2단"
+                placeholder="예:부장/자재관리담당"
                 className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3.5 text-base font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all placeholder:text-slate-400"
               />
             </div>

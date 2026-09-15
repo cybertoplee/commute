@@ -506,9 +506,9 @@ export default function StudentManagementPage() {
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
           <div style={{ display: 'flex', backgroundColor: '#F1F5F9', padding: '4px', borderRadius: '16px' }}>
             {[
-              { id: 'ACTIVE', label: '재원생' },
-              { id: 'ON_HOLD', label: '휴관생' },
-              { id: 'DISCHARGED', label: '퇴관생' }
+              { id: 'ACTIVE', label: '재직중' },
+              { id: 'ON_HOLD', label: '휴직중' },
+              { id: 'DISCHARGED', label: '퇴직완료' }
             ].map(tab => (
               <button 
                 key={tab.id}
@@ -604,7 +604,7 @@ export default function StudentManagementPage() {
         <div className="py-40 text-center bg-white/40 backdrop-blur-xl rounded-[48px] border-2 border-dashed border-white shadow-[0_8px_32px_rgba(0,0,0,0.02)]">
           <div className="flex justify-center mb-4"><Inbox size={48} strokeWidth={1} className="text-slate-400" /></div>
           <p className="text-xl font-black text-slate-400">
-            {statusFilter === 'ACTIVE' ? '재원생 중' : statusFilter === 'ON_HOLD' ? '휴관생 중' : '퇴관생 중'} 검색 결과가 없습니다.
+            {statusFilter === 'ACTIVE' ? '재직중' : statusFilter === 'ON_HOLD' ? '휴직중' : '퇴직완료'} 검색 결과가 없습니다.
           </p>
         </div>
       ) : (
@@ -614,9 +614,9 @@ export default function StudentManagementPage() {
               <thead>
                 <tr className="border-b border-white">
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">상태 / 이름 / 알림</th>
-                  <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">수련반</th>
+                  <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">소속/직무</th>
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">생년월일</th>
-                  <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">보호자 정보</th>
+                  <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">연락망 정보</th>
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">메모</th>
                   {customFields.map(field => <th key={field.id} className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">{field.display_name}</th>)}
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest text-center">관리</th>
@@ -658,11 +658,11 @@ export default function StudentManagementPage() {
                           <div className="flex items-center gap-2 mb-1">
                             <p className="font-black text-slate-900 text-lg leading-none">{student.name}</p>
                             {student.status === 'ON_HOLD' ? (
-                              <span className="text-[10px] font-black bg-amber-100 text-amber-600 px-2 py-0.5 rounded-md">휴관</span>
+                              <span className="text-[10px] font-black bg-amber-100 text-amber-600 px-2 py-0.5 rounded-md">휴직중</span>
                             ) : student.status === 'DISCHARGED' ? (
-                              <span className="text-[10px] font-black bg-red-100 text-red-600 px-2 py-0.5 rounded-md">퇴관</span>
+                              <span className="text-[10px] font-black bg-red-100 text-red-600 px-2 py-0.5 rounded-md">퇴직완료</span>
                             ) : (
-                              <span className="text-[10px] font-black bg-blue-100 text-blue-600 px-2 py-0.5 rounded-md">재원</span>
+                              <span className="text-[10px] font-black bg-blue-100 text-blue-600 px-2 py-0.5 rounded-md">재직중</span>
                             )}
                           </div>
                           <p className="text-[10px] font-black text-blue-500 uppercase tracking-tighter">{student.rank || '일반'}</p>
@@ -914,11 +914,11 @@ export default function StudentManagementPage() {
                   );
                 })()}
                 <div className="flex flex-col gap-2 group">
-                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">급/단</label>
+                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">직책/직무</label>
                   <input type="text" value={editFormData.rank} onChange={(e) => setEditFormData({...editFormData, rank: e.target.value})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold text-slate-900 focus:border-blue-500 focus:bg-white outline-none transition-all" />
                 </div>
                 <div className="flex flex-col gap-2 group">
-                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">반 선택</label>
+                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">소속/부서</label>
                   <select value={editFormData.class_id} onChange={(e) => setEditFormData({...editFormData, class_id: e.target.value})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold text-slate-900 focus:border-blue-500 focus:bg-white outline-none transition-all appearance-none cursor-pointer">
                     {classes.map(cls => <option key={cls.id} value={cls.id}>{cls.name}</option>)}
                   </select>
@@ -942,9 +942,9 @@ export default function StudentManagementPage() {
                   </label>
                   <div className="flex gap-3">
                     {[
-                      { id: 'ACTIVE', label: '재원 처리 (복관)', color: '#2563EB', activeBg: '#DBEAFE' },
-                      { id: 'ON_HOLD', label: '휴관 처리', color: '#D97706', activeBg: '#FEF3C7' },
-                      { id: 'DISCHARGED', label: '퇴관 처리', color: '#DC2626', activeBg: '#FEE2E2' }
+                      { id: 'ACTIVE', label: '재직 처리 (복직)', color: '#2563EB', activeBg: '#DBEAFE' },
+                      { id: 'ON_HOLD', label: '휴직 처리', color: '#D97706', activeBg: '#FEF3C7' },
+                      { id: 'DISCHARGED', label: '퇴직 처리', color: '#DC2626', activeBg: '#FEE2E2' }
                     ].map(btn => (
                       <button
                         key={btn.id}

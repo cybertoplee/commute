@@ -194,7 +194,7 @@ export default function AttendanceManagementPage() {
     const daysInMonth = new Date(year, month, 0).getDate();
     
     // 헤더 생성
-    const headers = ['회원 이름', '수련반', '출근횟수'];
+    const headers = ['회원 이름', '소속(부서)', '출근횟수'];
     for (let i = 1; i <= daysInMonth; i++) {
       headers.push(`${i}일`);
     }
@@ -206,7 +206,7 @@ export default function AttendanceManagementPage() {
       
       const row: any = {
         '회원 이름': student.name,
-        '수련반': classMap[student.class_id] || '미배정',
+        '소속(부서)': classMap[student.class_id] || '미배정',
         '출근횟수': attendanceCount
       };
 
@@ -576,7 +576,7 @@ export default function AttendanceManagementPage() {
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">ID</th>
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">날짜/시간</th>
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">회원 성함</th>
-                  <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">수련반</th>
+                  <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">소속(부서)</th>
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">구분</th>
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">상태</th>
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest text-center">문자 발송</th>
@@ -705,7 +705,7 @@ export default function AttendanceManagementPage() {
               <thead className="sticky top-0 bg-white/90 backdrop-blur-md z-20 shadow-sm">
                 <tr>
                   <th className="pl-4 pr-1 py-3 w-24 font-black text-[11px] text-slate-400 uppercase tracking-widest bg-white sticky left-0 z-30 border-b">회원 이름</th>
-                  <th className="pl-4 pr-1 py-3 w-24 font-black text-[11px] text-slate-400 uppercase tracking-widest bg-white sticky left-[96px] z-30 border-b">수련반</th>
+                  <th className="pl-4 pr-1 py-3 w-24 font-black text-[11px] text-slate-400 uppercase tracking-widest bg-white sticky left-[96px] z-30 border-b">소속(부서)</th>
                   <th className="p-2 w-[60px] text-center font-black text-[11px] text-slate-400 uppercase tracking-widest bg-white sticky left-[192px] z-30 border-b">통계</th>
                   {daysArray.map(day => {
                     const date = new Date(year, month - 1, day);

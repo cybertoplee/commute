@@ -1,6 +1,6 @@
 /**
  * EGDesk User Data Configuration
- * Generated at: 2026-09-15T02:16:01.615Z
+ * Generated at: 2026-09-15T09:46:33.697Z
  *
  * This file contains type-safe definitions for your EGDesk tables.
  */
@@ -53,7 +53,7 @@ export const TABLES = {
   table5: {
     name: 'attendance_logs',
     displayName: '출결 기록',
-    rowCount: 4,
+    rowCount: 5,
     columnCount: 7,
     columns: ['id', '_version', 'student_id', 'timestamp', 'type', 'status', 'sms_status']
   } as TableDefinition,
@@ -88,7 +88,7 @@ export const TABLES = {
   table10: {
     name: 'cctv_events',
     displayName: 'CCTV 이상 감지',
-    rowCount: 0,
+    rowCount: 8,
     columnCount: 6,
     columns: ['id', '_version', 'timestamp', 'type', 'snapshot', 'video_url']
   } as TableDefinition,

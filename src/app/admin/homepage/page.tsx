@@ -15,7 +15,7 @@ export default function HomepageAdminPage() {
     home_card1_title: 'CCTV 관제 시스템 (CCTV AI)',
     home_card1_desc: '실시간 영상 스트림 분석, 침입 및 이상 행동 탐지, 이벤트 로그 기록 및 비디오 재생 보관함 관리.',
     home_card2_title: 'AI 근태관리 시스템',
-    home_card2_desc: '고성능 안면 인식 알고리즘을 통한 회원 자동 등퇴근 체크, 등퇴근 시 안심 SMS 알림 전송 기능 제공.'
+    home_card2_desc: '고성능 안면 인식 알고리즘을 통한 회원 자동 출퇴근 체크, 출퇴근 시 안심 SMS 알림 전송 기능 제공.'
   });
 
   useEffect(() => {

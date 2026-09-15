@@ -214,14 +214,14 @@ export default function ClientEditForm({ student, classes, customFields, error }
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-bold text-slate-800 ml-1">수련반 선택</label>
+              <label className="text-sm font-bold text-slate-800 ml-1">소속/부서 선택</label>
               <select name="class_id" defaultValue={student.class_id} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3.5 text-base font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all appearance-none">
                 {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-bold text-slate-800 ml-1">급/단</label>
+              <label className="text-sm font-bold text-slate-800 ml-1">직책/직무</label>
               <input type="text" name="rank" defaultValue={student.rank} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3.5 text-base font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all" />
             </div>
 

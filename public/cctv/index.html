@@ -138,6 +138,20 @@
                 <video id="video-stream" class="w-full h-full object-cover" autoplay playsinline></video>
                 <div id="focus-frame" class="focus-frame w-24 h-24"></div>
                 
+                <!-- Start Overlay -->
+                <div id="start-overlay" class="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm transition-opacity duration-500">
+                    <div class="bg-gray-900 border border-gray-700/50 p-8 rounded-3xl shadow-2xl flex flex-col items-center gap-6 max-w-sm text-center transform hover:scale-105 transition-transform">
+                        <div class="w-20 h-20 bg-blue-500/10 text-blue-500 rounded-full flex items-center justify-center mb-2 shadow-[0_0_30px_rgba(59,130,246,0.3)]">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-black text-white mb-3 tracking-tight">CCTV 녹화를 할까요?</h3>
+                            <p class="text-sm font-bold text-gray-400 leading-relaxed">우측 Console Controller에서<br/><span class="text-emerald-400 px-2 py-1 bg-emerald-500/10 rounded-md font-black">START</span> 버튼을 클릭하여 녹화를 시작하세요.</p>
+                        </div>
+                    </div>
+                </div>
+
+                
                 <div id="event-beacon" class="hidden absolute inset-0 bg-red-950/20 border-2 border-red-500 animate-pulse pointer-events-none flex items-center justify-center z-10">
                     <div class="bg-black/85 border border-red-500/50 px-6 py-4 rounded-xl flex items-center gap-4 shadow-2xl">
                         <div class="beacon blink"></div>
@@ -156,32 +170,43 @@
             </div>
             
             <!-- Sleek Control HUD Panel (Right Sidebar on Desktop) -->
-            <div class="cyber-panel p-6 rounded-2xl w-full lg:w-80 border border-gray-800 flex flex-col justify-between self-stretch lg:min-h-[400px]">
+            <div class="p-6 rounded-2xl w-full lg:w-80 border border-gray-800 flex flex-col justify-between self-stretch lg:min-h-[400px] bg-[#0f141e]">
                 <div>
-                    <div class="flex items-center justify-between mb-4 border-b border-gray-800 pb-3">
-                        <span class="text-xs font-black text-blue-400 tracking-widest uppercase digital-font">Console Controller</span>
-                        <span class="text-xs text-gray-500 font-bold" id="rec-duration-status">녹화 대기 중</span>
+                    <div class="flex items-start justify-between mb-8 border-b border-gray-800 pb-5">
+                        <div class="flex flex-col">
+                            <span class="text-sm font-black text-blue-400 tracking-widest uppercase">CONSOLE</span>
+                            <span class="text-sm font-black text-blue-400 tracking-widest uppercase mt-1">CONTROLLER</span>
+                        </div>
+                        <div class="flex flex-col text-right">
+                            <span class="text-xs font-black text-gray-500 tracking-widest uppercase">REC RUNNING:</span>
+                            <span class="text-sm font-black text-gray-400 mt-1" id="rec-duration-status">00:00:00</span>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-2 lg:grid-cols-1 gap-4">
-                        <button onclick="startCamera()" class="cyber-btn digital-font border border-emerald-500/30 text-emerald-400 hover:bg-emerald-950/10 hover:border-emerald-400 hover:shadow-[0_0_15px_rgba(16,185,129,0.25)] w-full py-4 rounded-xl flex flex-col justify-center items-center active:scale-95 cursor-pointer">
-                            <span class="text-sm font-black tracking-widest uppercase">Start</span>
-                            <span class="text-[10px] text-emerald-300/80 font-bold mt-1 font-sans">시작</span>
+                    
+                    <div class="grid grid-cols-1 gap-5">
+                        <button onclick="startCamera()" class="w-full py-5 rounded-xl border border-emerald-900/80 bg-[#151b23] hover:bg-emerald-950/20 hover:border-emerald-700 transition-all flex flex-col items-center justify-center active:scale-95 cursor-pointer shadow-inner">
+                            <span class="text-lg font-black tracking-[0.25em] text-emerald-400 mb-1.5">START</span>
+                            <span class="text-xs font-bold text-gray-400">시작</span>
                         </button>
-                        <button onclick="pauseCamera()" class="cyber-btn digital-font border border-yellow-500/30 text-yellow-400 hover:bg-yellow-950/10 hover:border-yellow-400 hover:shadow-[0_0_15px_rgba(245,158,11,0.25)] w-full py-4 rounded-xl flex flex-col justify-center items-center active:scale-95 cursor-pointer">
-                            <span class="text-sm font-black tracking-widest uppercase">Pause</span>
-                            <span class="text-[10px] text-yellow-300/80 font-bold mt-1 font-sans">일시정지</span>
+
+                        <button onclick="pauseCamera()" class="w-full py-5 rounded-xl border border-yellow-700/50 bg-[#151b23] hover:bg-yellow-950/20 hover:border-yellow-600 transition-all flex flex-col items-center justify-center active:scale-95 cursor-pointer shadow-inner">
+                            <span class="text-lg font-black tracking-[0.25em] text-yellow-400 mb-1.5">PAUSE</span>
+                            <span class="text-xs font-bold text-gray-400">일시정지</span>
                         </button>
-                        <button id="btn-fullscreen" onclick="makeFullScreen()" class="cyber-btn digital-font border border-blue-500/30 text-blue-400 hover:bg-blue-950/10 hover:border-blue-400 hover:shadow-[0_0_15px_rgba(59,130,246,0.25)] w-full py-4 rounded-xl flex flex-col justify-center items-center active:scale-95 cursor-pointer">
-                            <span class="text-sm font-black tracking-widest uppercase">Full</span>
-                            <span class="text-[10px] text-blue-300/80 font-bold mt-1 font-sans">전체화면</span>
+
+                        <button id="btn-fullscreen" onclick="makeFullScreen()" class="w-full py-5 rounded-xl border border-blue-900/80 bg-[#151b23] hover:bg-blue-900/30 hover:border-blue-700 transition-all flex flex-col items-center justify-center active:scale-95 cursor-pointer shadow-inner">
+                            <span class="text-lg font-black tracking-[0.25em] text-blue-300 mb-1.5">FULL</span>
+                            <span class="text-xs font-bold text-gray-400">전체화면</span>
                         </button>
-                        <button id="btn-revert" onclick="revertSize()" class="hidden cyber-btn digital-font border border-teal-500/30 text-teal-400 hover:bg-teal-950/10 hover:border-teal-400 hover:shadow-[0_0_15px_rgba(20,184,166,0.25)] w-full py-4 rounded-xl flex flex-col justify-center items-center active:scale-95 cursor-pointer">
-                            <span class="text-sm font-black tracking-widest uppercase">Revert</span>
-                            <span class="text-[10px] text-teal-300/80 font-bold mt-1 font-sans">나가기</span>
+
+                        <button id="btn-revert" onclick="revertSize()" class="hidden w-full py-5 rounded-xl border border-teal-900/80 bg-[#151b23] hover:bg-teal-900/30 hover:border-teal-700 transition-all flex flex-col items-center justify-center active:scale-95 cursor-pointer shadow-inner">
+                            <span class="text-lg font-black tracking-[0.25em] text-teal-400 mb-1.5">REVERT</span>
+                            <span class="text-xs font-bold text-gray-400">나가기</span>
                         </button>
                     </div>
                 </div>
-                <div class="mt-6 pt-4 border-t border-gray-800 text-[10px] text-gray-500 font-bold tracking-tight text-center">
+                
+                <div class="mt-8 pt-6 border-t border-gray-800 text-xs text-gray-500 font-black tracking-widest text-center">
                     EGDESK CCTV CONTROLLER v1.0
                 </div>
             </div>
@@ -258,7 +283,7 @@
         </div>
 
         <!-- 설정 페이지 -->
-        <div id="settings-page" class="page w-full max-w-2xl">
+        <div id="settings-page" class="page hidden w-full max-w-2xl">
             <h2 class="text-2xl font-black mb-6 text-gray-300 tracking-tight">시스템 환경 설정</h2>
             <div class="cyber-panel p-8 rounded-2xl space-y-6">
                 <div>
@@ -321,6 +346,19 @@
         </div>
     </div>
 
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[110] hidden items-center justify-center p-4">
+        <div class="bg-gray-950 border border-gray-800/80 w-full max-w-sm rounded-2xl overflow-hidden shadow-2xl p-6">
+            <h3 class="font-black text-lg text-blue-400 mb-4 tracking-tight">보안 코드 입력</h3>
+            <p class="text-gray-400 text-sm mb-4">해당 메뉴에 접근하려면 6~8자리 보안 코드를 입력하세요.</p>
+            <input type="password" id="auth-code-input" class="w-full p-4 bg-gray-900 rounded-xl border border-gray-700 outline-none text-white text-center tracking-widest text-lg font-bold focus:border-blue-500 mb-4" placeholder="••••••••">
+            <div class="flex gap-3">
+                <button onclick="cancelAuth()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-300 py-3 rounded-xl font-bold transition-colors">취소</button>
+                <button onclick="submitAuth()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold transition-colors">확인</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         let isConfigured = false;
         let stream = null;
@@ -340,7 +378,18 @@
         let recordSplitInterval = null;
 
         // Restore configuration on startup
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Call API to init DB and folders
+            try {
+                const res = await fetch('/api/cctv/init');
+                const data = await res.json();
+                if (data.success && !localStorage.getItem('cctv_save_path')) {
+                    localStorage.setItem('cctv_save_path', data.storagePath);
+                }
+            } catch (e) {
+                console.error('Init API error', e);
+            }
+
             // Keep dynamic clock ticking for security style
             setInterval(() => {
                 const now = new Date();
@@ -365,9 +414,8 @@
                 updateStorageMetrics();
                 showPage('cctv');
                 
-                // Immediately start CCTV camera as per requirement:
-                // "설정에서 한번 폴더가 설정되면 그 다음에는 설정하지 않아도 바로 CCTV 카메라가 작동하도록 한다."
-                startCamera();
+                // Removed automatic startCamera() as per requirement
+                // startCamera();
             } else {
                 showPage('settings');
             }
@@ -384,8 +432,8 @@
             document.getElementById('storage-dashboard').classList.remove('hidden');
             updateStorageMetrics();
             alert("폴더가 설정되었습니다.");
+            alert("폴더가 설정되었습니다. Console Controller에서 Start를 눌러주세요.");
             showPage('cctv');
-            startCamera();
         }
 
         async function selectFolder() {
@@ -397,21 +445,41 @@
                 document.getElementById('storage-dashboard').classList.remove('hidden');
                 updateStorageMetrics();
                 alert("폴더가 설정되었습니다.");
+                alert("폴더가 설정되었습니다. Console Controller에서 Start를 눌러주세요.");
                 showPage('cctv');
-                startCamera();
             } catch (err) { console.log("폴더 취소됨", err); }
         }
 
-        function updateStorageMetrics() {
-            document.getElementById('disk-space').innerText = (Math.random() * 500 + 100).toFixed(1);
-            document.getElementById('rec-time').innerText = Math.floor(Math.random() * 800 + 200);
+        async function updateStorageMetrics() {
+            try {
+                const res = await fetch('/api/cctv/storage');
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('disk-space').innerText = data.availableGB;
+                    document.getElementById('rec-time').innerText = Math.floor(parseFloat(data.availableGB) * 60); // Roughly 60 mins per GB for demo
+                }
+            } catch (e) {
+                console.error("Storage metric error", e);
+            }
         }
+
+        let pendingTabId = null;
 
         function showPage(id) {
             if (!isConfigured && id !== 'settings') {
                 alert("설정 페이지에서 먼저 저장 폴더를 지정해주세요.");
                 id = 'settings';
             }
+
+            if (id !== 'cctv' && sessionStorage.getItem('cctv_auth_passed') !== 'true') {
+                pendingTabId = id;
+                document.getElementById('auth-modal').classList.remove('hidden');
+                document.getElementById('auth-modal').classList.add('flex');
+                document.getElementById('auth-code-input').value = '';
+                document.getElementById('auth-code-input').focus();
+                return;
+            }
+
             document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
             document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active-tab'));
             
@@ -426,6 +494,41 @@
                 });
             } else if (id === 'events') {
                 loadEvents();
+            } else if (id === 'settings') {
+                updateStorageMetrics();
+            }
+        }
+
+        function cancelAuth() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('auth-modal').classList.remove('flex');
+            pendingTabId = null;
+        }
+
+        async function submitAuth() {
+            const code = document.getElementById('auth-code-input').value;
+            if (!code) return;
+            try {
+                const res = await fetch('/api/cctv/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    sessionStorage.setItem('cctv_auth_passed', 'true');
+                    document.getElementById('auth-modal').classList.add('hidden');
+                    document.getElementById('auth-modal').classList.remove('flex');
+                    if (pendingTabId) {
+                        showPage(pendingTabId);
+                        pendingTabId = null;
+                    }
+                } else {
+                    alert('보안 코드가 일치하지 않습니다.');
+                }
+            } catch (e) {
+                console.error(e);
+                alert('인증 중 오류가 발생했습니다.');
             }
         }
 
@@ -441,6 +544,7 @@
                 
                 document.getElementById('rec-indicator').classList.remove('hidden');
                 document.getElementById('bg-rec-status').classList.remove('hidden');
+                document.getElementById('start-overlay').classList.add('hidden');
                 
                 if (!isRecording) {
                     recStartTime = new Date();
@@ -502,6 +606,33 @@
 
             } catch (e) {
                 console.error('MediaRecorder error:', e);
+            }
+        }
+
+        function pauseCamera() {
+            if (!isRecording) return;
+            isRecording = false;
+            
+            document.getElementById('rec-indicator').classList.add('hidden');
+            document.getElementById('bg-rec-status').classList.add('hidden');
+            document.getElementById('start-overlay').classList.remove('hidden');
+            
+            const statusEl = document.getElementById('rec-duration-status');
+            if (statusEl) statusEl.innerText = "녹화 일시 정지";
+            
+            if (liveDurationInterval) clearInterval(liveDurationInterval);
+            
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            if (recordSplitInterval) {
+                clearInterval(recordSplitInterval);
+            }
+            
+            // Stop anomaly detection
+            if (detectionInterval) {
+                clearInterval(detectionInterval);
+                detectionInterval = null;
             }
         }
 
@@ -723,6 +854,10 @@
         }
 
         function makeFullScreen() {
+            if (!isRecording) {
+                startCamera();
+            }
+            
             const container = document.getElementById('video-container');
             // Request browser fullscreen on the container
             if (container.requestFullscreen) {

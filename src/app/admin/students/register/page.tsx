@@ -150,9 +150,9 @@ export default function StudentRegisterPage() {
 
   const toggleCamera = () => {
     if (!isCameraOn) {
-      // 카메라 켜기 전 입력창(이름, 생일, 부모님 성함, 연락처, 급/단, 반) 작성 여부 검사
+      // 카메라 켜기 전 입력창(이름, 생일, 부모님 성함, 연락처, 직책/직무, 소속/부서) 작성 여부 검사
       if (!formData.name || !formData.birthDate || !formData.parentName || !formData.parentPhone || !formData.rank || !formData.classId) {
-        alert('카메라를 켜기 전에 기본 정보(이름, 생년월일, 연락망 성함/연락처, 급/단, 반 선택)를 모두 입력해주세요.');
+        alert('카메라를 켜기 전에 기본 정보(이름, 생년월일, 연락망 성함/연락처, 직책/직무, 소속/부서)를 모두 입력해주세요.');
         return;
       }
       setIsCameraOn(true);
@@ -502,7 +502,7 @@ export default function StudentRegisterPage() {
               </div>
 
               <div className="flex flex-col gap-2 group">
-                <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1 transition-colors group-focus-within:text-blue-500">반 선택</label>
+                <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1 transition-colors group-focus-within:text-blue-500">소속/부서</label>
                 <select
                   name="classId"
                   value={formData.classId}

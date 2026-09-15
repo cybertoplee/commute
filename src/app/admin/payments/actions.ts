@@ -1,6 +1,6 @@
 'use server';
 
-import { queryBankTransactions, queryTable, updateRows, deleteRows } from '../../../../egdesk-helpers';
+import { queryBankTransactions, queryTable, updateRows, deleteRows, insertRows } from '../../../../egdesk-helpers';
 
 /**
  * 은행 거래 내역을 가져오는 서버 액션
@@ -29,6 +29,19 @@ export async function queryTableAction(tableName: string, options: any = {}) {
   } catch (err: any) {
     console.error(`queryTableAction(${tableName}) error:`, err);
     return { success: false, error: err.message || '데이터를 가져오는 중 오류가 발생했습니다.' };
+  }
+}
+
+/**
+ * 테이블 데이터를 삽입하는 서버 액션
+ */
+export async function insertRowsAction(tableName: string, rows: any[]) {
+  try {
+    const res = await insertRows(tableName, rows);
+    return { success: true, result: res };
+  } catch (err: any) {
+    console.error(`insertRowsAction(${tableName}) error:`, err);
+    return { success: false, error: err.message || '추가 중 오류가 발생했습니다.' };
   }
 }
 

@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import SidebarWrapper from "@/components/SidebarWrapper";
 import MobileRedirect from "@/components/MobileRedirect";
+import { AuthProvider } from "@/components/AuthProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -71,9 +72,11 @@ export default function RootLayout({
       </head>
       <body className="min-h-full" suppressHydrationWarning style={{ margin: 0, padding: 0 }}>
         <MobileRedirect />
-        <SidebarWrapper>
-          {children}
-        </SidebarWrapper>
+        <AuthProvider>
+          <SidebarWrapper>
+            {children}
+          </SidebarWrapper>
+        </AuthProvider>
       </body>
     </html>
   );

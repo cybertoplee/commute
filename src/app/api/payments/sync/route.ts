@@ -15,15 +15,6 @@ export async function GET() {
     const transactions = bankData.rows || [];
     let incomingDeposits = transactions.filter((t: any) => t.amount > 0 && t.type === 'deposit');
 
-    if (incomingDeposits.length === 0) {
-      // 실무 테스트를 위한 가상 입금 내역 생성
-      incomingDeposits = [
-        { description: '김태권부모', amount: 150000, date: now.toISOString().split('T')[0], type: 'deposit' },
-        { description: '이마샬교육비', amount: 150000, date: now.toISOString().split('T')[0], type: 'deposit' },
-        { description: '알수없는입금자', amount: 150000, date: now.toISOString().split('T')[0], type: 'deposit' }
-      ];
-    }
-
     // 2. 회원/연락망 명단 가져오기
     const studentData = await queryTable('students');
     const students = studentData.rows || [];

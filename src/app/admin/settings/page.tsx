@@ -21,13 +21,15 @@ export default function SettingsPage() {
   const [smsEnabled, setSmsEnabled] = useState(false);
   const [smsTemplateIn, setSmsTemplateIn] = useState('[EGDesk 플랫폼] {name} 회원이 {time}에 출근하였습니다.');
   const [smsTemplateOut, setSmsTemplateOut] = useState('[EGDesk 플랫폼] {name} 회원이 {time}에 퇴근하였습니다.');
+  const [securityCode, setSecurityCode] = useState('12345678');
 
   const [initialSettings, setInitialSettings] = useState({
     attendanceRefreshInterval: 1,
     attendanceAutoCheckoutMinutes: 10,
     smsEnabled: false,
     smsTemplateIn: '[EGDesk 플랫폼] {name} 회원이 {time}에 출근하였습니다.',
-    smsTemplateOut: '[EGDesk 플랫폼] {name} 회원이 {time}에 퇴근하였습니다.'
+    smsTemplateOut: '[EGDesk 플랫폼] {name} 회원이 {time}에 퇴근하였습니다.',
+    securityCode: '12345678'
   });
 
   const hasChanges = 
@@ -35,7 +37,8 @@ export default function SettingsPage() {
     attendanceAutoCheckoutMinutes !== initialSettings.attendanceAutoCheckoutMinutes ||
     smsEnabled !== initialSettings.smsEnabled ||
     smsTemplateIn !== initialSettings.smsTemplateIn ||
-    smsTemplateOut !== initialSettings.smsTemplateOut;
+    smsTemplateOut !== initialSettings.smsTemplateOut ||
+    securityCode !== initialSettings.securityCode;
 
   useEffect(() => {
     if (testStatus === '대기 중...' || testStatus === '문자 발송 가능' || testStatus === '문자 발송 불가') {
@@ -92,19 +95,22 @@ export default function SettingsPage() {
       const smsOn = settings.find((s: any) => s.key === 'sms_enabled');
       const tplIn = settings.find((s: any) => s.key === 'sms_template_in');
       const tplOut = settings.find((s: any) => s.key === 'sms_template_out');
+      const secCode = settings.find((s: any) => s.key === 'security_code');
       
       if (refresh) setAttendanceRefreshInterval(Number(refresh.value));
       if (checkout) setAttendanceAutoCheckoutMinutes(Number(checkout.value));
       if (smsOn) setSmsEnabled(smsOn.value === 'true');
       if (tplIn) setSmsTemplateIn(tplIn.value);
       if (tplOut) setSmsTemplateOut(tplOut.value);
+      if (secCode) setSecurityCode(secCode.value);
       
       setInitialSettings({
         attendanceRefreshInterval: refresh ? Number(refresh.value) : 1,
         attendanceAutoCheckoutMinutes: checkout ? Number(checkout.value) : 10,
         smsEnabled: smsOn ? smsOn.value === 'true' : false,
         smsTemplateIn: tplIn ? tplIn.value : '[EGDesk 플랫폼] {name} 회원이 {time}에 출근하였습니다.',
-        smsTemplateOut: tplOut ? tplOut.value : '[EGDesk 플랫폼] {name} 회원이 {time}에 퇴근하였습니다.'
+        smsTemplateOut: tplOut ? tplOut.value : '[EGDesk 플랫폼] {name} 회원이 {time}에 퇴근하였습니다.',
+        securityCode: secCode ? secCode.value : '12345678'
       });
     } catch (err: any) {
       console.warn('시스템 설정 로드 중 안내:', err.message);
@@ -133,7 +139,8 @@ export default function SettingsPage() {
           { key: 'attendance_auto_checkout_minutes', value: '10' },
           { key: 'sms_enabled', value: 'false' },
           { key: 'sms_template_in', value: '[EGDesk 플랫폼] {name} 회원이 {time}에 출근하였습니다.' },
-          { key: 'sms_template_out', value: '[EGDesk 플랫폼] {name} 회원이 {time}에 퇴근하였습니다.' }
+          { key: 'sms_template_out', value: '[EGDesk 플랫폼] {name} 회원이 {time}에 퇴근하였습니다.' },
+          { key: 'security_code', value: '12345678' }
         ]);
         
         console.log('tkd_system_settings 데이터 초기화 완료');
@@ -146,19 +153,22 @@ export default function SettingsPage() {
           const smsOn = retryRows.find((s: any) => s.key === 'sms_enabled');
           const tplIn = retryRows.find((s: any) => s.key === 'sms_template_in');
           const tplOut = retryRows.find((s: any) => s.key === 'sms_template_out');
+          const secCode = retryRows.find((s: any) => s.key === 'security_code');
           
           if (refresh) setAttendanceRefreshInterval(Number(refresh.value));
           if (checkout) setAttendanceAutoCheckoutMinutes(Number(checkout.value));
           if (smsOn) setSmsEnabled(smsOn.value === 'true');
           if (tplIn) setSmsTemplateIn(tplIn.value);
           if (tplOut) setSmsTemplateOut(tplOut.value);
+          if (secCode) setSecurityCode(secCode.value);
 
           setInitialSettings({
             attendanceRefreshInterval: refresh ? Number(refresh.value) : 1,
             attendanceAutoCheckoutMinutes: checkout ? Number(checkout.value) : 10,
             smsEnabled: smsOn ? smsOn.value === 'true' : false,
             smsTemplateIn: tplIn ? tplIn.value : '[EGDesk 플랫폼] {name} 회원이 {time}에 출근하였습니다.',
-            smsTemplateOut: tplOut ? tplOut.value : '[EGDesk 플랫폼] {name} 회원이 {time}에 퇴근하였습니다.'
+            smsTemplateOut: tplOut ? tplOut.value : '[EGDesk 플랫폼] {name} 회원이 {time}에 퇴근하였습니다.',
+            securityCode: secCode ? secCode.value : '12345678'
           });
         }
       } catch (finalErr) {
@@ -206,7 +216,7 @@ export default function SettingsPage() {
       // 1. 시스템 설정 저장 (tkd_system_settings)
       try {
         // 기존 설정 항목 삭제 (중복 생성 방지)
-        for (const key of ['attendance_refresh_interval', 'attendance_auto_checkout_minutes', 'sms_enabled', 'sms_template_in', 'sms_template_out']) {
+        for (const key of ['attendance_refresh_interval', 'attendance_auto_checkout_minutes', 'sms_enabled', 'sms_template_in', 'sms_template_out', 'security_code']) {
           await deleteRows('tkd_system_settings', { filters: { key } });
         }
         await insertRows('tkd_system_settings', [
@@ -214,7 +224,8 @@ export default function SettingsPage() {
           { key: 'attendance_auto_checkout_minutes', value: String(attendanceAutoCheckoutMinutes) },
           { key: 'sms_enabled', value: String(smsEnabled) },
           { key: 'sms_template_in', value: smsTemplateIn },
-          { key: 'sms_template_out', value: smsTemplateOut }
+          { key: 'sms_template_out', value: smsTemplateOut },
+          { key: 'security_code', value: securityCode }
         ]);
       } catch (dbErr: any) {
         throw new Error(`데이터베이스 저장 실패: ${dbErr.message}`);
@@ -228,7 +239,8 @@ export default function SettingsPage() {
         attendanceAutoCheckoutMinutes,
         smsEnabled,
         smsTemplateIn,
-        smsTemplateOut
+        smsTemplateOut,
+        securityCode
       });
     } catch (err: any) {
       console.error('설정 저장 실패 상세:', err);
@@ -421,6 +433,21 @@ export default function SettingsPage() {
                 <span className="font-bold text-slate-600 text-sm">분 이후</span>
               </div>
               <p className="mt-4 text-[11px] text-slate-400 font-medium leading-relaxed">출근 후 설정된 시간이 지나고 다시 얼굴이 인식되면 자동으로 퇴근 처리됩니다.</p>
+            </div>
+            
+            <div className="bg-slate-50/50 p-6 rounded-[32px] border border-slate-100 group transition-all hover:bg-white hover:shadow-xl hover:shadow-slate-200/30 col-span-1 md:col-span-2">
+              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-4 block group-hover:text-purple-500">2차 인증 보안코드</label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="password"
+                  value={securityCode}
+                  onChange={(e) => setSecurityCode(e.target.value)}
+                  style={{ width: '120px', textAlign: 'center', letterSpacing: '0.2em' }}
+                  className="bg-white border-2 border-slate-200 rounded-[16px] px-4 py-3 font-black text-lg text-slate-900 focus:border-purple-500 outline-none transition-all shadow-sm"
+                  placeholder="예: 12345678"
+                />
+              </div>
+              <p className="mt-4 text-[11px] text-slate-400 font-medium leading-relaxed">관리자 로그인 후 민감한 메뉴(총괄 대시보드, 전체회원관리, 시스템 설정 등) 접근 시 필요한 보안코드(기본 12345678)를 설정합니다.</p>
             </div>
           </div>
         </div>

@@ -137,9 +137,9 @@ export default function SuperAdminDashboard() {
         {/* 요약 통계 */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <StatCard icon={Users} title="전체 회원" count={stats.studentsCount} color="text-blue-500" bgColor="bg-blue-50" />
-          <StatCard icon={Coins} title="전체 납부 내역" count={stats.paymentsCount} color="text-rose-500" bgColor="bg-rose-50" />
+          <StatCard icon={Coins} title="전체 회비 내역" count={stats.paymentsCount} color="text-rose-500" bgColor="bg-rose-50" />
           <StatCard icon={MonitorPlay} title="전체 근태 기록" count={stats.attendanceCount} color="text-emerald-500" bgColor="bg-emerald-50" />
-          <StatCard icon={Users} title="전체 부서(반)" count={stats.classesCount} color="text-amber-500" bgColor="bg-amber-50" />
+          <StatCard icon={Users} title="부서(소속)" count={stats.classesCount} color="text-amber-500" bgColor="bg-amber-50" />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -152,8 +152,8 @@ export default function SuperAdminDashboard() {
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <ActionLink href="/admin/students" icon={Users} title="전체회원관리" desc="회원 목록 조회, 수정, 등록" color="text-sky-500" />
-              <ActionLink href="/admin/payments" icon={Coins} title="납부내역관리" desc="납부 현황 조회, 청구, 내역 수정" color="text-rose-500" />
-              <ActionLink href="/admin/attendance" icon={MonitorPlay} title="근태기록현황" desc="전체 등퇴근 상세 로그 확인" color="text-emerald-500" />
+              <ActionLink href="/admin/payments" icon={Coins} title="회비관리내역" desc="회비 현황 조회, 청구, 내역 수정" color="text-rose-500" />
+              <ActionLink href="/admin/attendance" icon={MonitorPlay} title="근태기록현황" desc="전체 출퇴근 상세 로그 확인" color="text-emerald-500" />
               <ActionLink href="/admin/homepage" icon={Home} title="홈페이지 관리" desc="메인 화면 텍스트 및 레이아웃 수정" color="text-amber-500" />
               <ActionLink href="/admin/settings" icon={Settings} title="시스템 설정" desc="SMS 연동 및 기본 환경설정" color="text-slate-500" />
             </div>
@@ -182,14 +182,15 @@ export default function SuperAdminDashboard() {
               </button>
 
               <button 
-                onClick={() => handleBulkDelete('payment_records', '전체 납부내역')}
-                className="w-full bg-white hover:bg-rose-500 hover:text-white text-rose-600 border border-rose-200 p-4 rounded-2xl font-black text-sm flex items-center justify-between transition-all group"
+                onClick={() => handleBulkDelete('payment_records', '전체 회비내역')}
+                className="w-full flex items-center justify-between p-4 bg-white border border-slate-100 rounded-[20px] text-left hover:border-red-500 hover:bg-red-50 group transition-all"
               >
                 <div className="flex items-center gap-3">
-                  <Trash2 size={18} className="group-hover:animate-bounce" />
-                  전체 납부 내역 일괄 삭제
+                  <div className="w-10 h-10 bg-red-50 text-red-500 rounded-xl flex items-center justify-center group-hover:bg-red-500 group-hover:text-white transition-colors">
+                    <Trash2 size={18} />
+                  </div>
+                  <span className="font-bold text-slate-700 group-hover:text-red-700">전체 회비 내역 일괄 삭제</span>
                 </div>
-                <span className="text-[10px] uppercase tracking-widest opacity-60">Payments</span>
               </button>
 
               <button 
