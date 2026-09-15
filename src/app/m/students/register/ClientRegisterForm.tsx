@@ -223,7 +223,7 @@ export default function ClientRegisterForm({ classes, customFields, error }: { c
           <div className="grid grid-cols-1 gap-5">
             {/* 기본 정보 */}
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-bold text-slate-800 ml-1">관원 이름 <span className="text-rose-500">*</span></label>
+              <label className="text-sm font-bold text-slate-800 ml-1">회원 이름 <span className="text-rose-500">*</span></label>
               <input 
                 type="text" 
                 name="name" 
@@ -244,17 +244,17 @@ export default function ClientRegisterForm({ classes, customFields, error }: { c
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-bold text-slate-800 ml-1">학부모 성함</label>
+              <label className="text-sm font-bold text-slate-800 ml-1">연락망 성함</label>
               <input 
                 type="text" 
                 name="parent_name" 
-                placeholder="학부모 성함을 입력하세요"
+                placeholder="연락망 성함을 입력하세요"
                 className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3.5 text-base font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all placeholder:text-slate-400"
               />
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-bold text-slate-800 ml-1">학부모 연락처</label>
+              <label className="text-sm font-bold text-slate-800 ml-1">연락망 연락처</label>
               <input 
                 type="tel" 
                 name="parent_phone" 

@@ -46,7 +46,7 @@ export default function ClientAttendanceLogs({ initialLogs, allStudents, error }
       // 한국 현지 시간 포맷 생성 (YYYY-MM-DD HH:mm:ss)
       const timestamp = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' });
       
-      // 1. [낙관적 업데이트] UI에서 관원 즉시 숨기기 및 선택 초기화
+      // 1. [낙관적 업데이트] UI에서 회원 즉시 숨기기 및 선택 초기화
       setProcessedIds(prev => {
         const next = new Set(prev);
         currentSelected.forEach(id => next.add(id));
@@ -59,7 +59,7 @@ export default function ClientAttendanceLogs({ initialLogs, allStudents, error }
       const saveRes = await createAttendanceLogsAction(currentSelected.map(id => ({ studentId: id, type })), timestamp);
       
       if (saveRes && saveRes.success) {
-        // 저장이 완료되면 즉시 UI 갱신 요청 (전체 탭에 학생이 바로 나타남)
+        // 저장이 완료되면 즉시 UI 갱신 요청 (전체 탭에 회원이 바로 나타남)
         router.refresh();
         console.log('DB 저장 완료, 목록 갱신');
       }
@@ -80,12 +80,12 @@ export default function ClientAttendanceLogs({ initialLogs, allStudents, error }
 
       // 성공 알림
       setTimeout(() => {
-        alert(`${currentSelected.length}명의 출결 기록이 완료되었습니다.${sendSmsOnBatch ? '\n문자는 백그라운드에서 발송 중입니다.' : ''}`);
+        alert(`${currentSelected.length}명의 근태 기록이 완료되었습니다.${sendSmsOnBatch ? '\n문자는 백그라운드에서 발송 중입니다.' : ''}`);
       }, 100);
 
     } catch (err) {
       console.error(err);
-      alert('출결 처리 중 오류가 발생했습니다.');
+      alert('근태 처리 중 오류가 발생했습니다.');
       setIsProcessing(false);
     }
   };
@@ -152,7 +152,7 @@ export default function ClientAttendanceLogs({ initialLogs, allStudents, error }
     <div className="flex flex-col min-h-screen bg-slate-50 pt-safe pb-32">
       <header className="bg-white/80 backdrop-blur-xl px-5 pt-4 pb-3 sticky top-0 z-10 shadow-sm border-b border-slate-200/50">
         <div className="flex justify-between items-center mb-3">
-          <h1 className="text-xl font-black text-slate-900 tracking-tight shrink-0">출결 기록</h1>
+          <h1 className="text-xl font-black text-slate-900 tracking-tight shrink-0">근태 기록</h1>
           <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center">
             {mode === 'daily' ? (
               <input

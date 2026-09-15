@@ -194,7 +194,7 @@ export default function ClientEditForm({ student, classes, customFields, error }
 
           <div className="grid grid-cols-1 gap-5">
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-bold text-slate-800 ml-1">관원 이름 *</label>
+              <label className="text-sm font-bold text-slate-800 ml-1">회원 이름 *</label>
               <input type="text" name="name" defaultValue={student.name} required className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3.5 text-base font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all" />
             </div>
 
@@ -204,12 +204,12 @@ export default function ClientEditForm({ student, classes, customFields, error }
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-bold text-slate-800 ml-1">학부모 성함</label>
+              <label className="text-sm font-bold text-slate-800 ml-1">연락망 성함</label>
               <input type="text" name="parent_name" defaultValue={student.parent_name} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3.5 text-base font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all" />
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-bold text-slate-800 ml-1">학부모 연락처</label>
+              <label className="text-sm font-bold text-slate-800 ml-1">연락망 연락처</label>
               <input type="tel" name="parent_phone" defaultValue={student.parent_phone} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3.5 text-base font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all" />
             </div>
 
@@ -256,7 +256,7 @@ export default function ClientEditForm({ student, classes, customFields, error }
             </div>
 
             <div className="flex flex-col gap-3 mt-2">
-              <label className="text-sm font-bold text-slate-800 ml-1">관원 상태 관리</label>
+              <label className="text-sm font-bold text-slate-800 ml-1">회원 상태 관리</label>
               <div className="grid grid-cols-2 gap-3">
                 <input type="hidden" name="status" value={currentStatus} />
                 

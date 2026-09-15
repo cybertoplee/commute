@@ -25,8 +25,8 @@ export async function GET(request: Request) {
       SELECT 
         l.type as '구분', 
         l.timestamp as '발생시간', 
-        s.name as '관원명',
-        s.parent_phone as '학부모연락처'
+        s.name as '회원명',
+        s.parent_phone as '연락망연락처'
       FROM tkd_usage_logs l
       LEFT JOIN students s ON l.student_id = s.id
     `;
@@ -53,7 +53,7 @@ export async function GET(request: Request) {
     // 데이터를 읽기 쉽게 가공
     const formattedLogs = logs.map((row: any) => ({
       ...row,
-      '구분': row['구분'] === 'FACE' ? '얼굴인식 출결' : (row['구분'] === 'SMS' ? '문자 알림 발송' : row['구분'])
+      '구분': row['구분'] === 'FACE' ? '얼굴인식 근태' : (row['구분'] === 'SMS' ? '문자 알림 발송' : row['구분'])
     }));
 
     // 엑셀 파일 생성
@@ -64,8 +64,8 @@ export async function GET(request: Request) {
     ws['!cols'] = [
       { wch: 15 }, // 구분
       { wch: 22 }, // 발생시간
-      { wch: 12 }, // 관원명
-      { wch: 15 }  // 학부모연락처
+      { wch: 12 }, // 회원명
+      { wch: 15 }  // 연락망연락처
     ];
 
     xlsx.utils.book_append_sheet(wb, ws, "과금용_사용량로그");

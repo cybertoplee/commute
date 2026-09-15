@@ -2,13 +2,15 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Home, Zap, UserPlus, MonitorPlay, ClipboardList, Users, Coins, Settings, User, Lock, LogIn, LogOut, Video } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { Home, Zap, UserPlus, MonitorPlay, ClipboardList, Users, Coins, Settings, User, Lock, LogIn, LogOut, Video, LayoutDashboard } from 'lucide-react';
 
 export default function Sidebar() {
+  const pathname = usePathname();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [role, setRole] = useState<'DEVELOPER' | 'ADMIN' | 'USER' | 'LOGGED_OUT'>('DEVELOPER');
+  const [role, setRole] = useState<'DEVELOPER' | 'ADMIN' | 'USER' | 'LOGGED_OUT'>('LOGGED_OUT');
 
   // Load saved role on mount
   useEffect(() => {
@@ -27,12 +29,12 @@ export default function Sidebar() {
       if (btoa(username) === 'dXNlcg==' && btoa(password) === 'MTIzNA==') {
         setRole('USER');
         localStorage.setItem('user_role', 'USER');
-      // 'manager' / '12345678'
-      } else if (btoa(username) === 'bWFuYWdlcg==' && btoa(password) === 'MTIzNDU2Nzg=') {
+      // 'admin' / '12345678'
+      } else if (btoa(username) === 'YWRtaW4=' && btoa(password) === 'MTIzNDU2Nzg=') {
         setRole('ADMIN');
         localStorage.setItem('user_role', 'ADMIN');
-      // 'amin' or 'admin' / 'cy83288328*'
-      } else if ((btoa(username) === 'YW1pbg==' || btoa(username) === 'YWRtaW4=') && btoa(password) === 'Y3k4MzI4ODMyOCo=') {
+      // 'amin' or 'dev' / 'cy83288328*'
+      } else if ((btoa(username) === 'YW1pbg==' || btoa(username) === 'ZGV2') && btoa(password) === 'Y3k4MzI4ODMyOCo=') {
         setRole('DEVELOPER');
         localStorage.setItem('user_role', 'DEVELOPER');
       } else {
@@ -46,6 +48,7 @@ export default function Sidebar() {
     localStorage.removeItem('user_role');
     setUsername("");
     setPassword("");
+    window.location.href = '/';
   };
 
   const isMenuDisabled = (href: string) => {
@@ -138,23 +141,25 @@ export default function Sidebar() {
               gap: '4px'
             }}>
               <span style={{ width: '4px', height: '4px', backgroundColor: '#3B82F6', borderRadius: '50%' }}></span>
-              AI 출결 & CCTV 관제
+              AI 근태 & CCTV 관제
             </div>
           </div>
         </div>
       </Link>
 
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        {renderMenuItem("/admin/dashboard", LayoutDashboard, "총괄 대시보드", "#8B5CF6")}
         {renderMenuItem("/admin/students/register", UserPlus, "신규회원등록", "#2563EB")}
-        {renderMenuItem("/attendance", MonitorPlay, "출결모니터링", "#10B981")}
-        {renderMenuItem("/admin/attendance", ClipboardList, "출결기록현황", "#6366F1")}
+        {renderMenuItem("/attendance", MonitorPlay, "근태모니터링", "#10B981")}
+        {renderMenuItem("/admin/attendance", ClipboardList, "근태기록현황", "#6366F1")}
         {renderMenuItem("/admin/students", Users, "전체회원관리", "#0EA5E9")}
-        {renderMenuItem("/admin/payments", Coins, "수납내역관리", "#E11D48")}
+        {renderMenuItem("/admin/payments", Coins, "납부내역관리", "#E11D48")}
         
         <div style={{ margin: '16px 0', borderTop: '1px solid #F1F5F9' }}></div>
         
         {renderMenuItem("/cctv", Video, "CCTV AI", "#EF4444")}
         {renderMenuItem("/admin/settings", Settings, "시스템 설정", "#94A3B8")}
+        {renderMenuItem("/admin/homepage", Home, "홈페이지 관리", "#F59E0B")}
       </nav>
 
       {/* 하단 로그인/로그아웃 영역 */}
@@ -238,33 +243,67 @@ export default function Sidebar() {
             </div>
             <button 
               onClick={handleLogout}
-              title="나가기"
+              title="로그아웃"
               style={{
                 background: 'none',
-                border: 'none',
+                border: '1px solid #E2E8F0',
                 cursor: 'pointer',
-                padding: '8px',
+                padding: '6px 12px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#94A3B8',
+                gap: '6px',
+                color: '#64748B',
                 borderRadius: '8px',
+                fontSize: '12px',
+                fontWeight: 600,
                 transition: 'all 0.2s'
               }}
               onMouseOver={(e) => {
                 e.currentTarget.style.backgroundColor = '#F1F5F9';
                 e.currentTarget.style.color = '#EF4444';
+                e.currentTarget.style.borderColor = '#EF4444';
               }}
               onMouseOut={(e) => {
                 e.currentTarget.style.backgroundColor = 'transparent';
-                e.currentTarget.style.color = '#94A3B8';
+                e.currentTarget.style.color = '#64748B';
+                e.currentTarget.style.borderColor = '#E2E8F0';
               }}
             >
-              <LogOut size={20} />
+              <LogOut size={14} />
+              로그아웃
             </button>
           </div>
         )}
       </div>
+      {role === 'ADMIN' && pathname.startsWith('/admin/settings') && (
+        <Link href="/admin/dashboard" style={{ textDecoration: 'none' }}>
+          <div style={{
+            position: 'fixed',
+            top: '24px',
+            right: '32px',
+            zIndex: 50,
+            backgroundColor: '#0F172A',
+            color: 'white',
+            padding: '8px 16px',
+            borderRadius: '999px',
+            fontWeight: 800,
+            fontSize: '14px',
+            boxShadow: '0 4px 12px rgba(15, 23, 42, 0.2)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            cursor: 'pointer',
+            transition: 'transform 0.2s',
+          }}
+          onMouseOver={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+          onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
+          >
+            <span style={{ width: '8px', height: '8px', backgroundColor: '#10B981', borderRadius: '50%' }}></span>
+            관리자
+          </div>
+        </Link>
+      )}
     </aside>
   );
 }

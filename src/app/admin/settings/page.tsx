@@ -113,7 +113,7 @@ export default function SettingsPage() {
         // 1. 테이블이 없는 경우에만 생성을 시도 (이미 있으면 에러가 나지만 무시됨)
         if (err.message !== 'INITIALIZE_REQUIRED') {
           try {
-            await createTable('태권도 시스템 설정', [
+            await createTable('회사 시스템 설정', [
               { name: 'key', type: 'TEXT', notNull: true },
               { name: 'value', type: 'TEXT' }
             ], { tableName: 'tkd_system_settings', uniqueKeyColumns: ['key'], duplicateAction: 'update' });
@@ -189,7 +189,7 @@ export default function SettingsPage() {
   };
 
   const handleDeleteClass = async (id: number) => {
-    if (!confirm('이 반을 삭제하시겠습니까? 관련 관원 정보는 유지되지만 등록 시 선택할 수 없게 됩니다.')) return;
+    if (!confirm('이 반을 삭제하시겠습니까? 관련 회원 정보는 유지되지만 등록 시 선택할 수 없게 됩니다.')) return;
     try {
       await deleteRows('student_classes', { ids: [id] });
       fetchClasses();
@@ -314,7 +314,7 @@ export default function SettingsPage() {
             <div className="bg-slate-50/80 p-8 rounded-[32px] border border-slate-100 flex flex-col justify-between group hover:bg-white hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-300 relative overflow-hidden">
               <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-indigo-500/5 rounded-full blur-2xl group-hover:bg-indigo-500/10 transition-colors"></div>
               <div className="relative z-10">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-6">얼굴 인식 출결 건수</label>
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-6">얼굴 인식 근태 건수</label>
                 <div className="flex items-end gap-3">
                   <span className="text-5xl font-black text-slate-800 tracking-tighter leading-none">{usageStats.faceCount.toLocaleString()}</span>
                   <span className="text-sm font-bold text-slate-400 mb-1">건</span>
@@ -389,12 +389,12 @@ export default function SettingsPage() {
             <div className="w-12 h-12 bg-slate-100 text-slate-800 rounded-2xl flex items-center justify-center shadow-inner border border-slate-200">
               <PlusCircle size={24} strokeWidth={2} />
             </div>
-            <h2 className="text-2xl font-black text-slate-900 tracking-tight">출결 자동화 설정</h2>
+            <h2 className="text-2xl font-black text-slate-900 tracking-tight">근태 자동화 설정</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-slate-50/50 p-6 rounded-[32px] border border-slate-100 group transition-all hover:bg-white hover:shadow-xl hover:shadow-slate-200/30">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-4 block group-hover:text-amber-500">출결 기록 자동 새로고침</label>
+              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-4 block group-hover:text-amber-500">근태 기록 자동 새로고침</label>
               <div className="flex items-center gap-3">
                 <input
                   type="number"
@@ -405,7 +405,7 @@ export default function SettingsPage() {
                 />
                 <span className="font-bold text-slate-600 text-sm">분 마다</span>
               </div>
-              <p className="mt-4 text-[11px] text-slate-400 font-medium leading-relaxed">관리자 화면의 출결 목록이 설정된 시간마다 자동으로 새로고침됩니다.</p>
+              <p className="mt-4 text-[11px] text-slate-400 font-medium leading-relaxed">관리자 화면의 근태 목록이 설정된 시간마다 자동으로 새로고침됩니다.</p>
             </div>
 
             <div className="bg-slate-50/50 p-6 rounded-[32px] border border-slate-100 group transition-all hover:bg-white hover:shadow-xl hover:shadow-slate-200/30">
@@ -536,7 +536,7 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <div className={`space-y-8 transition-all duration-500 ${smsEnabled ? 'opacity-100' : 'opacity-40 pointer-events-none grayscale'}`}>
+          <div className={`space-y-8 transition-all duration-500 ${smsEnabled ? 'opacity-100' : 'opacity-60'}`}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="space-y-4">
                 <div className="flex items-center justify-between ml-1">

@@ -315,7 +315,7 @@ export default function StudentManagementPage() {
   };
 
   const handleDelete = async (id: number, name: string) => {
-    if (!confirm(`${name} 학생의 정보를 삭제하시겠습니까?`)) return;
+    if (!confirm(`${name} 회원의 정보를 삭제하시겠습니까?`)) return;
     try {
       await deleteRows('students', { ids: [id] });
       setStudents((prev) => prev.filter((s) => s.id !== id));
@@ -398,7 +398,7 @@ export default function StudentManagementPage() {
 
   const downloadExcelTemplate = async () => {
     const XLSX = await import('xlsx');
-    const headers = ['이름', '생년월일', '학부모성함', '학부모연락처', '급수', '메모', '수련반'];
+    const headers = ['이름', '생년월일', '연락망성함', '연락망연락처', '급수', '메모', '수련반'];
     customFields.forEach(f => headers.push(f.display_name));
     
     // Get class names for sample
@@ -411,8 +411,8 @@ export default function StudentManagementPage() {
     ];
     const ws = XLSX.utils.aoa_to_sheet(sampleData);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "관원등록");
-    XLSX.writeFile(wb, "관원_등록_양식.xlsx");
+    XLSX.utils.book_append_sheet(wb, ws, "회원등록");
+    XLSX.writeFile(wb, "회원_등록_양식.xlsx");
   };
 
   const handleFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -433,7 +433,7 @@ export default function StudentManagementPage() {
 
   const processImport = async () => {
     try {
-      // 현재 등록된 모든 학생 가져오기 (중복 체크용)
+      // 현재 등록된 모든 회원 가져오기 (중복 체크용)
       const currentStudentsRes = await queryTable('students');
       const currentStudents = currentStudentsRes.rows || [];
       const existingKeys = new Set(currentStudents.map(s => `${s.name}_${s.birth_date}`));
@@ -467,8 +467,8 @@ export default function StudentManagementPage() {
           const row: any = {
             name: name,
             birth_date: birthDate,
-            parent_name: data['학부모성함'],
-            parent_phone: data['학부모연락처'],
+            parent_name: data['연락망성함'],
+            parent_phone: data['연락망연락처'],
             rank: data['급수'],
             memo: data['메모'],
             class_id: classId,
@@ -485,7 +485,7 @@ export default function StudentManagementPage() {
         await insertRows('students', newRows);
       }
 
-      alert(`${newRows.length}명의 관원이 등록되었습니다.${skippedCount > 0 ? `\n(${skippedCount}명은 이미 등록되어 있어 제외되었습니다.)` : ''}`);
+      alert(`${newRows.length}명의 회원이 등록되었습니다.${skippedCount > 0 ? `\n(${skippedCount}명은 이미 등록되어 있어 제외되었습니다.)` : ''}`);
       setShowImporter(false);
       fetchData();
     } catch (err) {
@@ -500,7 +500,7 @@ export default function StudentManagementPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '48px' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <h2 style={{ fontSize: '40px', fontWeight: 900, color: '#0F172A', margin: 0, letterSpacing: '-0.05em' }}>전체 관원 관리</h2>
+          <h2 style={{ fontSize: '40px', fontWeight: 900, color: '#0F172A', margin: 0, letterSpacing: '-0.05em' }}>전체 회원 관리</h2>
         </div>
         
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
@@ -545,7 +545,7 @@ export default function StudentManagementPage() {
             />
             <input 
               type="text" 
-              placeholder="관원명 또는 연락처 검색..."
+              placeholder="회원명 또는 연락처 검색..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               style={{ 
@@ -670,12 +670,12 @@ export default function StudentManagementPage() {
                         <div className="flex flex-col gap-1.5 ml-3 border-l border-slate-100 pl-3">
                           {student.receive_sms_in === 'true' && (
                             <span style={{ backgroundColor: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', padding: '2px 8px', borderRadius: '8px', fontSize: '10px', fontWeight: 900, whiteSpace: 'nowrap', display: 'inline-block', textAlign: 'center' }}>
-                              등원 알림
+                              출근 알림
                             </span>
                           )}
                           {student.receive_sms_out === 'true' && (
                             <span style={{ backgroundColor: '#FFF7ED', color: '#EA580C', border: '1px solid #FED7AA', padding: '2px 8px', borderRadius: '8px', fontSize: '10px', fontWeight: 900, whiteSpace: 'nowrap', display: 'inline-block', textAlign: 'center' }}>
-                              하원 알림
+                              퇴근 알림
                             </span>
                           )}
                         </div>
@@ -819,7 +819,7 @@ export default function StudentManagementPage() {
                   <div style={{ width: '56px', height: '56px', backgroundColor: '#2563EB', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', boxShadow: '0 10px 15px -3px rgba(37,99,235,0.4)' }}>📥</div>
                   <div>
                     <p style={{ color: '#FFFFFF', fontWeight: 900, fontSize: '20px', margin: 0, letterSpacing: '-0.025em' }}>총 {importData.length}명의 데이터를 확인했습니다.</p>
-                    <p style={{ color: '#94A3B8', fontSize: '14px', fontWeight: 500, margin: '4px 0 0 0' }}>중복된 관원은 자동으로 제외됩니다.</p>
+                    <p style={{ color: '#94A3B8', fontSize: '14px', fontWeight: 500, margin: '4px 0 0 0' }}>중복된 회원은 자동으로 제외됩니다.</p>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '12px', flex: '1 1 auto', justifyContent: 'flex-end' }}>
@@ -854,7 +854,7 @@ export default function StudentManagementPage() {
             <div style={{ flex: 1.4, padding: '60px', overflowY: 'auto', backgroundColor: '#FFFFFF' }} className="custom-scrollbar">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '48px' }}>
                 <div>
-                  <h2 style={{ fontSize: '40px', fontWeight: 900, color: '#0F172A', margin: 0, letterSpacing: '-0.05em' }}>관원 정보 수정</h2>
+                  <h2 style={{ fontSize: '40px', fontWeight: 900, color: '#0F172A', margin: 0, letterSpacing: '-0.05em' }}>회원 정보 수정</h2>
                   <p style={{ color: '#64748B', fontWeight: 700, marginTop: '8px', textTransform: 'uppercase', letterSpacing: '0.1em', fontSize: '11px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ width: '8px', height: '8px', backgroundColor: '#3B82F6', borderRadius: '50%' }}></span>
                     PROFILE UPDATE: {editingStudent.name}
@@ -865,7 +865,7 @@ export default function StudentManagementPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px' }}>
                 <div className="flex flex-col gap-2 group">
-                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">학생 이름 *</label>
+                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">회원 이름 *</label>
                   <input type="text" value={editFormData.name} onChange={(e) => setEditFormData({...editFormData, name: e.target.value})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold text-slate-900 focus:border-blue-500 focus:bg-white outline-none transition-all" />
                 </div>
                 <div className="flex flex-col gap-2 group">
@@ -873,11 +873,11 @@ export default function StudentManagementPage() {
                   <input type="text" value={editFormData.birth_date} onChange={(e) => setEditFormData({...editFormData, birth_date: e.target.value})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold text-slate-900 focus:border-blue-500 focus:bg-white outline-none transition-all" placeholder="YYYY-MM-DD" />
                 </div>
                 <div className="flex flex-col gap-2 group">
-                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">학부모 성함</label>
+                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">연락망 성함</label>
                   <input type="text" value={editFormData.parent_name} onChange={(e) => setEditFormData({...editFormData, parent_name: e.target.value})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold text-slate-900 focus:border-blue-500 focus:bg-white outline-none transition-all" />
                 </div>
                 <div className="flex flex-col gap-2 group">
-                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">학부모 연락처</label>
+                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">연락망 연락처</label>
                   <input type="text" value={editFormData.parent_phone} onChange={(e) => setEditFormData({...editFormData, parent_phone: e.target.value})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold text-slate-900 focus:border-blue-500 focus:bg-white outline-none transition-all" placeholder="010-0000-0000" />
                 </div>
                 {(() => {
@@ -897,7 +897,7 @@ export default function StudentManagementPage() {
                             onChange={(e) => setEditFormData({...editFormData, receive_sms_in: e.target.checked})}
                             className="w-5 h-5 rounded text-blue-600 focus:ring-blue-500 cursor-pointer disabled:cursor-not-allowed"
                           />
-                          <span className="font-bold text-slate-700 text-sm whitespace-nowrap">등원 받기</span>
+                          <span className="font-bold text-slate-700 text-sm whitespace-nowrap">출근 받기</span>
                         </label>
                         <label className={`flex-1 flex items-center justify-center gap-2 bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 transition-all shadow-sm h-[56px] box-border ${canEnableSms ? 'hover:bg-slate-100 cursor-pointer' : 'opacity-50 cursor-not-allowed'}`}>
                           <input
@@ -907,7 +907,7 @@ export default function StudentManagementPage() {
                             onChange={(e) => setEditFormData({...editFormData, receive_sms_out: e.target.checked})}
                             className="w-5 h-5 rounded text-blue-600 focus:ring-blue-500 cursor-pointer disabled:cursor-not-allowed"
                           />
-                          <span className="font-bold text-slate-700 text-sm whitespace-nowrap">하원 받기</span>
+                          <span className="font-bold text-slate-700 text-sm whitespace-nowrap">퇴근 받기</span>
                         </label>
                       </div>
                     </div>
@@ -938,7 +938,7 @@ export default function StudentManagementPage() {
 
                 <div className="col-span-1 md:col-span-2 flex flex-col gap-4 mt-4 p-8 bg-slate-50 rounded-[32px] border-2 border-dashed border-slate-200">
                   <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center gap-2">
-                    <Settings size={14} /> 관원 상태 관리
+                    <Settings size={14} /> 회원 상태 관리
                   </label>
                   <div className="flex gap-3">
                     {[

@@ -152,7 +152,7 @@ export default function StudentRegisterPage() {
     if (!isCameraOn) {
       // 카메라 켜기 전 입력창(이름, 생일, 부모님 성함, 연락처, 급/단, 반) 작성 여부 검사
       if (!formData.name || !formData.birthDate || !formData.parentName || !formData.parentPhone || !formData.rank || !formData.classId) {
-        alert('카메라를 켜기 전에 기본 정보(이름, 생년월일, 학부모 성함/연락처, 급/단, 반 선택)를 모두 입력해주세요.');
+        alert('카메라를 켜기 전에 기본 정보(이름, 생년월일, 연락망 성함/연락처, 급/단, 반 선택)를 모두 입력해주세요.');
         return;
       }
       setIsCameraOn(true);
@@ -245,7 +245,7 @@ export default function StudentRegisterPage() {
 
   const handleRegister = async () => {
     if (!formData.name) {
-      alert('학생 이름을 입력해주세요.');
+      alert('회원 이름을 입력해주세요.');
       return;
     }
 
@@ -334,8 +334,8 @@ export default function StudentRegisterPage() {
       });
 
       if (existingRes.rows && existingRes.rows.length > 0) {
-        setStatus('이미 등록된 학생입니다.');
-        alert(`이미 '${formData.name}'(생일: ${formData.birthDate}) 학생이 등록되어 있습니다. 중복 등록은 불가능합니다.`);
+        setStatus('이미 등록된 회원입니다.');
+        alert(`이미 '${formData.name}'(생일: ${formData.birthDate}) 회원이 등록되어 있습니다. 중복 등록은 불가능합니다.`);
         setIsCapturing(false);
         router.back();
         return;
@@ -350,10 +350,10 @@ export default function StudentRegisterPage() {
           try {
             const existingVector = new Float32Array(JSON.parse(existingStudent.face_vector));
             const distance = faceapi.euclideanDistance(detections.descriptor, existingVector);
-            // 출결 시 인식되는 것과 동일한 사람인지 판별
+            // 근태 시 인식되는 것과 동일한 사람인지 판별
             if (distance < 0.6) {
               setStatus('중복된 얼굴 인식됨');
-              alert(`해당 얼굴은 이미 '${existingStudent.name}' 관원으로 등록되어 있습니다.\n동일한 얼굴(사진)을 중복해서 등록할 수 없습니다.`);
+              alert(`해당 얼굴은 이미 '${existingStudent.name}' 회원으로 등록되어 있습니다.\n동일한 얼굴(사진)을 중복해서 등록할 수 없습니다.`);
               setIsCapturing(false);
               router.back();
               return;
@@ -366,7 +366,7 @@ export default function StudentRegisterPage() {
       await insertRows('students', [insertData]);
 
       setStatus('등록 완료!');
-      alert(`${formData.name} 학생이 성공적으로 등록되었습니다.`);
+      alert(`${formData.name} 회원이 성공적으로 등록되었습니다.`);
       
       // 이전 메뉴로 이동
       router.back();
@@ -401,7 +401,7 @@ export default function StudentRegisterPage() {
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <Link href="/" style={{ textDecoration: 'none' }}>
-            <h2 style={{ fontSize: '40px', fontWeight: 900, color: '#0F172A', margin: 0, letterSpacing: '-0.05em', cursor: 'pointer' }}>신규 관원 등록</h2>
+            <h2 style={{ fontSize: '40px', fontWeight: 900, color: '#0F172A', margin: 0, letterSpacing: '-0.05em', cursor: 'pointer' }}>신규 회원 등록</h2>
           </Link>
         </div>
         <div>
@@ -421,7 +421,7 @@ export default function StudentRegisterPage() {
           <div style={{ flex: 1 }} className="bg-white/80 backdrop-blur-xl p-8 md:p-12 rounded-[48px] border border-white shadow-[0_20px_40px_-12px_rgba(0,0,0,0.05)] overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="flex flex-col gap-2 group">
-                <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1 transition-colors group-focus-within:text-blue-500">학생 이름 *</label>
+                <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1 transition-colors group-focus-within:text-blue-500">회원 이름 *</label>
                 <input
                   name="name"
                   value={formData.name}
@@ -443,18 +443,18 @@ export default function StudentRegisterPage() {
               </div>
 
               <div className="flex flex-col gap-2 group">
-                <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1 transition-colors group-focus-within:text-blue-500">학부모 성함</label>
+                <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1 transition-colors group-focus-within:text-blue-500">연락망 성함</label>
                 <input
                   name="parentName"
                   value={formData.parentName}
                   onChange={handleInputChange}
                   className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold text-slate-900 focus:border-blue-500 focus:bg-white outline-none transition-all shadow-sm"
-                  placeholder="학부모 성함을 입력하세요"
+                  placeholder="연락망 성함을 입력하세요"
                 />
               </div>
 
               <div className="flex flex-col gap-2 group">
-                <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1 transition-colors group-focus-within:text-blue-500">학부모 연락처</label>
+                <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1 transition-colors group-focus-within:text-blue-500">연락망 연락처</label>
                 <input
                   name="parentPhone"
                   value={formData.parentPhone}
@@ -475,7 +475,7 @@ export default function StudentRegisterPage() {
                       onChange={(e) => setFormData((prev: any) => ({ ...prev, receiveSmsIn: e.target.checked }))}
                       className="w-5 h-5 rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
                     />
-                    <span className="font-bold text-slate-700">등원 받기</span>
+                    <span className="font-bold text-slate-700">출근 받기</span>
                   </label>
                   <label className="flex-1 flex items-center justify-center gap-2 bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 transition-all hover:bg-slate-100 cursor-pointer shadow-sm">
                     <input
@@ -485,7 +485,7 @@ export default function StudentRegisterPage() {
                       onChange={(e) => setFormData((prev: any) => ({ ...prev, receiveSmsOut: e.target.checked }))}
                       className="w-5 h-5 rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
                     />
-                    <span className="font-bold text-slate-700">하원 받기</span>
+                    <span className="font-bold text-slate-700">퇴근 받기</span>
                   </label>
                 </div>
               </div>
@@ -602,7 +602,7 @@ export default function StudentRegisterPage() {
               {!isCameraOn && (
                 <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
                   <span className="text-emerald-400 text-sm md:text-base font-black tracking-wide bg-slate-900/80 px-6 py-3 rounded-full border border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.3)] backdrop-blur-md">
-                    먼저 신규관원 등록 후 카메라를 켜세요.
+                    먼저 신규회원 등록 후 카메라를 켜세요.
                   </span>
                 </div>
               )}
@@ -671,7 +671,7 @@ export default function StudentRegisterPage() {
             <ul className="space-y-3 text-sm text-slate-600 font-medium leading-relaxed">
               <li className="flex gap-3"><span className="text-slate-900 font-black">1.</span> 조명이 밝은 곳에서 정면을 응시해 주세요.</li>
               <li className="flex gap-3"><span className="text-slate-900 font-black">2.</span> 안경이나 마스크는 인식을 방해할 수 있습니다.</li>
-              <li className="flex gap-3"><span className="text-slate-900 font-black">3.</span> 이름과 생년월일이 같은 관원은 중복 등록되지 않습니다.</li>
+              <li className="flex gap-3"><span className="text-slate-900 font-black">3.</span> 이름과 생년월일이 같은 회원은 중복 등록되지 않습니다.</li>
             </ul>
           </div>
         </div>

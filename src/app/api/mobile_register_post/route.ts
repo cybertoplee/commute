@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     const checkResult = await checkRes.json();
     if (checkRes.ok && checkResult.success && checkResult.rows && checkResult.rows.length > 0) {
       const birthInfo = rowData.birth_date ? `(생일: ${rowData.birth_date})` : '';
-      throw new Error(`이미 '${rowData.name}' ${birthInfo} 학생이 등록되어 있습니다.`);
+      throw new Error(`이미 '${rowData.name}' ${birthInfo} 회원이 등록되어 있습니다.`);
     }
 
     // 2. Insert if not duplicate

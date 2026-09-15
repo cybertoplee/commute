@@ -2,8 +2,30 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Video, ScanFace, Users, Settings, Activity, ShieldCheck, Clock } from 'lucide-react';
+import { queryTable } from '@root/egdesk-helpers';
 
-export default function HomePage() {
+export default async function HomePage() {
+  let settings = {
+    home_title1: 'EGDesk AI Server',
+    home_title2: '근태관리 시스템 및 CCTV 관제 시스템',
+    home_desc: '최첨단 안면 인식 기술을 통한 근태 관리와 실시간 이상 행위 감지 CCTV 관제 서비스를 통합 제공하는 EGDesk AI 서버 포털입니다.',
+    home_card1_title: 'CCTV 관제 시스템 (CCTV AI)',
+    home_card1_desc: '실시간 영상 스트림 분석, 침입 및 이상 행동 탐지, 이벤트 로그 기록 및 비디오 재생 보관함 관리.',
+    home_card2_title: 'AI 근태관리 시스템',
+    home_card2_desc: '고성능 안면 인식 알고리즘을 통한 회원 자동 등퇴근 체크, 등퇴근 시 안심 SMS 알림 전송 기능 제공.'
+  };
+
+  try {
+    const res = await queryTable('tkd_system_settings');
+    const rows = res.rows || [];
+    for (const row of rows) {
+      if (row.key in settings) {
+        (settings as any)[row.key] = row.value;
+      }
+    }
+  } catch (err) {
+    console.warn('홈페이지 설정 로드 실패 (기본값 사용):', err);
+  }
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans relative overflow-hidden">
       {/* Background Decorative Gradients */}
@@ -43,13 +65,13 @@ export default function HomePage() {
             EGDesk AI Platform
           </div>
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-white leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-slate-400">
-            EGDesk AI Server <br/>
+            {settings.home_title1} <br/>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-400 to-emerald-400">
-              출결관리 시스템 및 CCTV 관제 시스템
+              {settings.home_title2}
             </span>
           </h2>
           <p className="text-sm md:text-base text-slate-400 max-w-2xl mx-auto font-medium">
-            최첨단 안면 인식 기술을 통한 출결 관리와 실시간 이상 행위 감지 CCTV 관제 서비스를 통합 제공하는 EGDesk AI 서버 포털입니다.
+            {settings.home_desc}
           </p>
         </div>
 
@@ -81,11 +103,11 @@ export default function HomePage() {
               </div>
               <div>
                 <h3 className="text-xl font-bold text-white group-hover:text-red-400 transition-colors flex items-center gap-2">
-                  CCTV 관제 시스템 (CCTV AI)
+                  {settings.home_card1_title}
                   <span className="w-2 h-2 bg-red-500 rounded-full animate-ping" />
                 </h3>
                 <p className="text-slate-400 text-sm mt-2 font-medium">
-                  실시간 영상 스트림 분석, 침입 및 이상 행동 탐지, 이벤트 로그 기록 및 비디오 재생 보관함 관리.
+                  {settings.home_card1_desc}
                 </p>
               </div>
               <div className="mt-auto pt-4 flex items-center text-xs font-black tracking-widest text-red-400 uppercase gap-1">
@@ -103,10 +125,10 @@ export default function HomePage() {
               </div>
               <div>
                 <h3 className="text-xl font-bold text-white group-hover:text-emerald-400 transition-colors flex items-center gap-2">
-                  AI 출결관리 시스템
+                  {settings.home_card2_title}
                 </h3>
                 <p className="text-slate-400 text-sm mt-2 font-medium">
-                  고성능 안면 인식 알고리즘을 통한 관원 자동 등퇴근 체크, 등퇴근 시 안심 SMS 알림 전송 기능 제공.
+                  {settings.home_card2_desc}
                 </p>
               </div>
               <div className="mt-auto pt-4 flex items-center text-xs font-black tracking-widest text-emerald-400 uppercase gap-1">
@@ -123,10 +145,10 @@ export default function HomePage() {
               </div>
               <div className="flex-grow">
                 <h4 className="text-sm font-bold text-white group-hover:text-blue-400 transition-colors">
-                  전체 회원 및 출결 관리
+                  전체 회원 및 근태 관리
                 </h4>
                 <p className="text-slate-500 text-xs mt-1">
-                  관원 리스트 조회, 반 배정, 등퇴근 상태 기록 관리 및 SMS 템플릿 설정.
+                  회원 리스트 조회, 반 배정, 등퇴근 상태 기록 관리 및 SMS 템플릿 설정.
                 </p>
               </div>
             </div>

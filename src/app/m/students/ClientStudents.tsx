@@ -53,7 +53,7 @@ export default function ClientStudents({ initialStudents, error }: { initialStud
     <div className="flex flex-col min-h-screen bg-slate-50 pt-safe pb-24">
       <header className="bg-white/80 backdrop-blur-xl px-5 pt-4 pb-3 sticky top-0 z-10 shadow-sm border-b border-slate-200/50">
         <div className="flex justify-between items-center mb-3">
-          <h1 className="text-xl font-black text-slate-900 tracking-tight shrink-0">관원 목록</h1>
+          <h1 className="text-xl font-black text-slate-900 tracking-tight shrink-0">회원 목록</h1>
           
           <Link href="/m/students/register" className="flex items-center gap-1.5 px-3.5 py-2.5 bg-blue-600 text-white rounded-xl text-[10.5px] font-black shadow-lg shadow-blue-600/20 active:scale-95 transition-transform leading-none">
             <Plus size={14} strokeWidth={4} />

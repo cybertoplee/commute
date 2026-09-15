@@ -43,7 +43,7 @@ export default function AttendanceManagementPage() {
 
   const handleBatchProcess = async (type: 'IN' | 'OUT', targetStudentIds: number[]) => {
     if (targetStudentIds.length === 0) return;
-    if (!confirm(`${targetStudentIds.length}명의 관원을 일괄 ${type === 'IN' ? '등원' : '하원'} 처리하시겠습니까?${sendSmsOnBatch ? '\n문자 발송이 설정된 관원은 자동으로 문자가 발송됩니다.' : ''}`)) return;
+    if (!confirm(`${targetStudentIds.length}명의 회원을 일괄 ${type === 'IN' ? '출근' : '퇴근'} 처리하시겠습니까?${sendSmsOnBatch ? '\n문자 발송이 설정된 회원은 자동으로 문자가 발송됩니다.' : ''}`)) return;
 
     setIsProcessing(true);
     try {
@@ -61,7 +61,7 @@ export default function AttendanceManagementPage() {
         });
       }
 
-      alert(`일괄 ${type === 'IN' ? '등원' : '하원'} 처리가 시작되었습니다.`);
+      alert(`일괄 ${type === 'IN' ? '출근' : '퇴근'} 처리가 시작되었습니다.`);
     } catch (err) {
       console.error(err);
       alert('처리 중 오류가 발생했습니다.');
@@ -194,7 +194,7 @@ export default function AttendanceManagementPage() {
     const daysInMonth = new Date(year, month, 0).getDate();
     
     // 헤더 생성
-    const headers = ['관원 이름', '수련반', '등원횟수'];
+    const headers = ['회원 이름', '수련반', '출근횟수'];
     for (let i = 1; i <= daysInMonth; i++) {
       headers.push(`${i}일`);
     }
@@ -205,9 +205,9 @@ export default function AttendanceManagementPage() {
       const attendanceCount = Object.values(studentData).filter(logs => logs.includes('IN')).length;
       
       const row: any = {
-        '관원 이름': student.name,
+        '회원 이름': student.name,
         '수련반': classMap[student.class_id] || '미배정',
-        '등원횟수': attendanceCount
+        '출근횟수': attendanceCount
       };
 
       for (let i = 1; i <= daysInMonth; i++) {
@@ -218,9 +218,9 @@ export default function AttendanceManagementPage() {
 
     const worksheet = XLSX.utils.json_to_sheet(excelData, { header: headers });
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, '출결현황');
+    XLSX.utils.book_append_sheet(workbook, worksheet, '근태현황');
     
-    XLSX.writeFile(workbook, `출결현황_${selectedMonth}.xlsx`);
+    XLSX.writeFile(workbook, `근태현황_${selectedMonth}.xlsx`);
   };
 
   const [year, month] = selectedMonth.split('-').map(Number);
@@ -322,7 +322,7 @@ export default function AttendanceManagementPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <h2 style={{ fontSize: '40px', fontWeight: 900, color: '#0F172A', margin: 0, letterSpacing: '-0.05em' }}>출결 기록 관리</h2>
+          <h2 style={{ fontSize: '40px', fontWeight: 900, color: '#0F172A', margin: 0, letterSpacing: '-0.05em' }}>근태 기록 관리</h2>
         </div>
         
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -340,7 +340,7 @@ export default function AttendanceManagementPage() {
             />
             <input 
               type="text" 
-              placeholder="관원명 검색..."
+              placeholder="회원명 검색..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               style={{ 
@@ -429,7 +429,7 @@ export default function AttendanceManagementPage() {
                   transition: 'all'
                 }}
               >
-                미등원
+                미출근
               </button>
               <button 
                 onClick={() => setFilterMode('not_out')}
@@ -446,7 +446,7 @@ export default function AttendanceManagementPage() {
                   transition: 'all'
                 }}
               >
-                미하원
+                미퇴근
               </button>
             </div>
           )}
@@ -532,7 +532,7 @@ export default function AttendanceManagementPage() {
               disabled={isProcessing}
               style={{ padding: '12px 24px', backgroundColor: '#10B981', color: '#FFFFFF', borderRadius: '16px', border: 'none', fontWeight: 800, fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 6px -1px rgba(16, 185, 129, 0.2)', transition: 'all' }}
             >
-              {isProcessing ? '처리 중...' : `선택 관원 등원 처리 (${selectedIds.length})`}
+              {isProcessing ? '처리 중...' : `선택 회원 출근 처리 (${selectedIds.length})`}
             </button>
           )}
 
@@ -546,7 +546,7 @@ export default function AttendanceManagementPage() {
               disabled={isProcessing}
               style={{ padding: '12px 24px', backgroundColor: '#3B82F6', color: '#FFFFFF', borderRadius: '16px', border: 'none', fontWeight: 800, fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 6px -1px rgba(59, 130, 246, 0.2)', transition: 'all' }}
             >
-              {isProcessing ? '처리 중...' : `선택 관원 하원 처리 (${selectedIds.length})`}
+              {isProcessing ? '처리 중...' : `선택 회원 퇴근 처리 (${selectedIds.length})`}
             </button>
           )}
 
@@ -575,7 +575,7 @@ export default function AttendanceManagementPage() {
                   </th>
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">ID</th>
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">날짜/시간</th>
-                  <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">관원 성함</th>
+                  <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">회원 성함</th>
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">수련반</th>
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">구분</th>
                   <th className="p-8 font-black text-[11px] text-slate-400 uppercase tracking-widest">상태</th>
@@ -598,7 +598,7 @@ export default function AttendanceManagementPage() {
                     return (
                       <tr>
                         <td colSpan={7} className="p-20 text-center">
-                          <p className="text-xl font-black text-slate-300">해당하는 관원이 없습니다.</p>
+                          <p className="text-xl font-black text-slate-300">해당하는 회원이 없습니다.</p>
                         </td>
                       </tr>
                     );
@@ -639,7 +639,7 @@ export default function AttendanceManagementPage() {
                           backgroundColor: log.type === 'IN' ? '#10B981' : log.type === 'OUT' ? '#3B82F6' : log.type === 'NOT_IN' ? '#EF4444' : '#F59E0B',
                           boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
                         }}>
-                          {log.type === 'IN' ? '등원' : log.type === 'OUT' ? '하원' : log.type === 'NOT_IN' ? '미등원' : '미하원'}
+                          {log.type === 'IN' ? '출근' : log.type === 'OUT' ? '퇴근' : log.type === 'NOT_IN' ? '미출근' : '미퇴근'}
                         </span>
                       </td>
                       <td className="p-8">
@@ -704,7 +704,7 @@ export default function AttendanceManagementPage() {
             <table className="w-full text-left border-collapse table-fixed min-w-[1100px]">
               <thead className="sticky top-0 bg-white/90 backdrop-blur-md z-20 shadow-sm">
                 <tr>
-                  <th className="pl-4 pr-1 py-3 w-24 font-black text-[11px] text-slate-400 uppercase tracking-widest bg-white sticky left-0 z-30 border-b">관원 이름</th>
+                  <th className="pl-4 pr-1 py-3 w-24 font-black text-[11px] text-slate-400 uppercase tracking-widest bg-white sticky left-0 z-30 border-b">회원 이름</th>
                   <th className="pl-4 pr-1 py-3 w-24 font-black text-[11px] text-slate-400 uppercase tracking-widest bg-white sticky left-[96px] z-30 border-b">수련반</th>
                   <th className="p-2 w-[60px] text-center font-black text-[11px] text-slate-400 uppercase tracking-widest bg-white sticky left-[192px] z-30 border-b">통계</th>
                   {daysArray.map(day => {
@@ -754,7 +754,7 @@ export default function AttendanceManagementPage() {
                   ).length === 0 ? (
                   <tr>
                     <td colSpan={daysInMonth + 3} className="p-20 text-center">
-                      <p className="text-xl font-black text-slate-300">등록된 관원이 없습니다.</p>
+                      <p className="text-xl font-black text-slate-300">등록된 회원이 없습니다.</p>
                     </td>
                   </tr>
                 ) : (

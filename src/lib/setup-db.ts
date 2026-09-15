@@ -23,7 +23,7 @@ export async function setupDatabase() {
 
   // 1. Classes Table
   try {
-    await createTable('수업 정보', [
+    await createTable('교육 정보', [
       { name: 'id', type: 'INTEGER', notNull: true },
       { name: 'name', type: 'TEXT', notNull: true },
       { name: 'start_time', type: 'TEXT', notNull: true },
@@ -36,7 +36,7 @@ export async function setupDatabase() {
 
   // 2. Students Table
   try {
-    await createTable('학생 명단', [
+    await createTable('회원 명단', [
       { name: 'id', type: 'INTEGER', notNull: true },
       { name: 'name', type: 'TEXT', notNull: true },
       { name: 'parent_name', type: 'TEXT', notNull: true },
@@ -55,7 +55,7 @@ export async function setupDatabase() {
 
   // 3. Attendance Logs Table
   try {
-    await createTable('출결 기록', [
+    await createTable('근태 기록', [
       { name: 'id', type: 'INTEGER', notNull: true },
       { name: 'student_id', type: 'INTEGER', notNull: true },
       { name: 'timestamp', type: 'TEXT', notNull: true },
@@ -70,7 +70,7 @@ export async function setupDatabase() {
 
   // 4. Payment Records Table
   try {
-    await createTable('수납 기록', [
+    await createTable('납부 기록', [
       { name: 'id', type: 'INTEGER', notNull: true },
       { name: 'student_id', type: 'INTEGER' },
       { name: 'amount', type: 'INTEGER', notNull: true },
@@ -119,7 +119,7 @@ export async function setupDatabase() {
 
   // 7. System Settings Table
   try {
-    await createTable('태권도 시스템 설정', [
+    await createTable('회사 시스템 설정', [
       { name: 'key', type: 'TEXT', notNull: true },
       { name: 'value', type: 'TEXT' }
     ], { tableName: 'tkd_system_settings', uniqueKeyColumns: ['key'], duplicateAction: 'update' });
@@ -131,8 +131,8 @@ export async function setupDatabase() {
         { key: 'attendance_refresh_interval', value: '1' },
         { key: 'attendance_auto_checkout_minutes', value: '10' },
         { key: 'sms_enabled', value: 'false' },
-        { key: 'sms_template_in', value: '[EG태권도] {name} 학생이 {time}에 등원하였습니다.' },
-        { key: 'sms_template_out', value: '[EG태권도] {name} 학생이 {time}에 하원하였습니다.' }
+        { key: 'sms_template_in', value: '[EG회사] {name} 회원이 {time}에 출근하였습니다.' },
+        { key: 'sms_template_out', value: '[EG회사] {name} 회원이 {time}에 퇴근하였습니다.' }
       ]);
     }
     console.log('Table "tkd_system_settings" created and initialized.');

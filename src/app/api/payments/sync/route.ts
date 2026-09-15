@@ -24,7 +24,7 @@ export async function GET() {
       ];
     }
 
-    // 2. 학생/학부모 명단 가져오기
+    // 2. 회원/연락망 명단 가져오기
     const studentData = await queryTable('students');
     const students = studentData.rows || [];
 
@@ -35,12 +35,12 @@ export async function GET() {
     const results = [];
     for (const deposit of incomingDeposits) {
       const prompt = `
-        다음 입금 내역을 수강생 명단과 대조하여 가장 일치하는 학생을 찾아주세요.
+        다음 입금 내역을 수강생 명단과 대조하여 가장 일치하는 회원을 찾아주세요.
         입금자명: ${deposit.description}
         입금액: ${deposit.amount}
         
         수강생 명단:
-        ${students.map((s: any) => `- ID: ${s.id}, 이름: ${s.name}, 학부모: ${s.parent_name}`).join('\n')}
+        ${students.map((s: any) => `- ID: ${s.id}, 이름: ${s.name}, 연락망: ${s.parent_name}`).join('\n')}
         
         결과를 JSON 형식으로 반환하세요: { "matched_student_id": number | null, "confidence": number, "reason": string }
       `;
@@ -55,7 +55,7 @@ export async function GET() {
         });
       } catch (err) {
         console.warn('AI 매칭 도구 호출 실패, 기본 이름 매칭으로 대체합니다:', err);
-        // Fallback: 입금자명에 학생 이름이나 학부모 이름이 포함되어 있으면 매칭
+        // Fallback: 입금자명에 회원 이름이나 연락망 이름이 포함되어 있으면 매칭
         const matchedStudent = students.find((s: any) => 
           deposit.description.includes(s.name) || 
           (s.parent_name && deposit.description.includes(s.parent_name))
@@ -66,7 +66,7 @@ export async function GET() {
       }
 
       if (aiResponse && aiResponse.matched_student_id) {
-        // DB에 수납 기록 저장
+        // DB에 납부 기록 저장
         await insertRows('payment_records', [{
           id: Date.now() + Math.floor(Math.random() * 1000),
           student_id: aiResponse.matched_student_id,

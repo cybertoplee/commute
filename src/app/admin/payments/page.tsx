@@ -134,7 +134,7 @@ export default function PaymentManagementPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('이 수납 내역을 삭제하시겠습니까?')) return;
+    if (!confirm('이 납부 내역을 삭제하시겠습니까?')) return;
     try {
       const res = await deleteRowsAction('payment_records', { ids: [id] });
       if (res.success) {
@@ -181,7 +181,7 @@ export default function PaymentManagementPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '48px' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <h2 style={{ fontSize: '40px', fontWeight: 900, color: '#0F172A', margin: 0, letterSpacing: '-0.05em' }}>수납 내역 관리</h2>
+          <h2 style={{ fontSize: '40px', fontWeight: 900, color: '#0F172A', margin: 0, letterSpacing: '-0.05em' }}>납부 내역 관리</h2>
         </div>
         
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
@@ -236,7 +236,7 @@ export default function PaymentManagementPage() {
                 transition: 'all'
               }}
             >
-              수납 내역 명부
+              납부 내역 명부
             </button>
             <button 
               onClick={() => setActiveView('BANK')}
@@ -289,7 +289,7 @@ export default function PaymentManagementPage() {
               <tr>
                 <th className="p-8 text-[11px] font-black text-slate-400 uppercase tracking-widest">일자</th>
                 <th className="p-8 text-[11px] font-black text-slate-400 uppercase tracking-widest">입금자명</th>
-                <th className="p-8 text-[11px] font-black text-slate-400 uppercase tracking-widest">매칭된 관원</th>
+                <th className="p-8 text-[11px] font-black text-slate-400 uppercase tracking-widest">매칭된 회원</th>
                 <th className="p-8 text-[11px] font-black text-slate-400 uppercase tracking-widest">금액</th>
                 <th className="p-8 text-[11px] font-black text-slate-400 uppercase tracking-widest">상태</th>
                 <th className="p-8 text-[11px] font-black text-slate-400 uppercase tracking-widest text-center">관리</th>
@@ -356,7 +356,7 @@ export default function PaymentManagementPage() {
                             onClick={() => setShowMatchModal(record.id)}
                             className="bg-blue-600 text-white px-4 py-2 rounded-xl font-black text-[11px] hover:bg-blue-700 transition-all shadow-md active:scale-95"
                           >
-                            관원 매칭
+                            회원 매칭
                           </button>
                         )}
                         <button 
@@ -436,7 +436,7 @@ export default function PaymentManagementPage() {
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-50 flex items-center justify-center p-6">
           <div className="bg-white w-full max-w-lg rounded-[48px] p-10 shadow-2xl border border-white animate-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center mb-8">
-              <h2 className="text-3xl font-black text-slate-900 tracking-tight">수동 관원 매칭</h2>
+              <h2 className="text-3xl font-black text-slate-900 tracking-tight">수동 회원 매칭</h2>
               <button onClick={() => setShowMatchModal(null)} className="w-10 h-10 flex items-center justify-center bg-slate-100 rounded-2xl hover:bg-slate-200">✕</button>
             </div>
             
@@ -449,7 +449,7 @@ export default function PaymentManagementPage() {
             </div>
 
             <div className="space-y-4">
-              <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">매칭할 관원 선택</label>
+              <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">매칭할 회원 선택</label>
               <div className="max-h-80 overflow-y-auto pr-2 space-y-2 custom-scrollbar">
                 {students.map(student => (
                   <button

@@ -5,7 +5,7 @@ import fs from 'fs';
 import path from 'path';
 
 /**
- * 학부모 알림 문자 발송 서버 액션
+ * 연락망 알림 문자 발송 서버 액션
  * 클라이언트 컴포넌트에서 안전하게 호출할 수 있습니다.
  */
 export async function sendAttendanceSMSAction(studentId: number, type: 'IN' | 'OUT') {
@@ -23,20 +23,20 @@ export async function sendAttendanceSMSAction(studentId: number, type: 'IN' | 'O
 }
 
 /**
- * 출결 기록 DB 저장 서버 액션 (즉시 응답용)
+ * 근태 기록 DB 저장 서버 액션 (즉시 응답용)
  */
 export async function createAttendanceLogsAction(requests: { studentId: number, type: 'IN' | 'OUT' }[], timestamp: string) {
   try {
     const { createAttendanceLogs } = await import('../../lib/sms');
     return await createAttendanceLogs(requests, timestamp);
   } catch (err) {
-    console.error('[Server Action] 출결 기록 저장 오류:', err);
+    console.error('[Server Action] 근태 기록 저장 오류:', err);
     return { success: false, error: '저장 중 오류 발생' };
   }
 }
 
 /**
- * 학부모 알림 문자 일괄 발송 서버 액션 (백그라운드용)
+ * 연락망 알림 문자 일괄 발송 서버 액션 (백그라운드용)
  */
 export async function sendAttendanceSMSBatchAction(requests: { studentId: number, type: 'IN' | 'OUT' }[], timestamp?: string) {
   try {

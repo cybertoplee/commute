@@ -10,8 +10,8 @@ export default function MobileBottomNav() {
 
   const tabs = [
     { name: '홈', href: '/', icon: Home },
-    { name: '출결 기록', href: '/m/attendance', icon: ClipboardList },
-    { name: '관원 목록', href: '/m/students', icon: Users },
+    { name: '근태 기록', href: '/m/attendance', icon: ClipboardList },
+    { name: '회원 목록', href: '/m/students', icon: Users },
     { name: '출석 모니터', href: '/attendance', icon: ScanFace },
     { name: '설정', href: '/m/settings', icon: Settings },
   ];

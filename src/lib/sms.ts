@@ -21,7 +21,7 @@ function logToFile(message: string) {
 }
 
 /**
- * 학생 출결 알림 문자 발송
+ * 회원 근태 알림 문자 발송
  */
 export async function sendAttendanceSMS(studentId: number, type: 'IN' | 'OUT') {
   try {
@@ -32,7 +32,7 @@ export async function sendAttendanceSMS(studentId: number, type: 'IN' | 'OUT') {
     }
     fs.writeFileSync(DEBUG_FILE, `CALLED at ${new Date().toISOString()}`);
     
-    logToFile(`[시작] 학생 ID: ${studentId}, 타입: ${type}`);
+    logToFile(`[시작] 회원 ID: ${studentId}, 타입: ${type}`);
 
     // 1. 시스템 설정 가져오기
     const settingsRes = await queryTable('tkd_system_settings');
@@ -50,18 +50,18 @@ export async function sendAttendanceSMS(studentId: number, type: 'IN' | 'OUT') {
     const templateIn = settings.find((s: any) => s.key === 'sms_template_in')?.value || '[EGDesk 플랫폼] {name} 회원이 {time}에 출근하였습니다.';
     const templateOut = settings.find((s: any) => s.key === 'sms_template_out')?.value || '[EGDesk 플랫폼] {name} 회원이 {time}에 퇴근하였습니다.';
     
-    // 2. 학생 및 학부모 정보 가져오기
+    // 2. 회원 및 연락망 정보 가져오기
     const studentRes = await executeSQL(`SELECT name, parent_phone, parent_name FROM students WHERE id = ${studentId}`);
     const student = studentRes.rows?.[0];
     
     if (!student) {
-      logToFile(`[에러] 학생 정보를 찾을 수 없습니다. (ID: ${studentId})`);
-      return { success: false, error: `학생 정보를 찾을 수 없습니다. (ID: ${studentId})` };
+      logToFile(`[에러] 회원 정보를 찾을 수 없습니다. (ID: ${studentId})`);
+      return { success: false, error: `회원 정보를 찾을 수 없습니다. (ID: ${studentId})` };
     }
 
     if (!student.parent_phone) {
-      logToFile(`[중단] 학부모 연락처가 없습니다. (학생: ${student.name})`);
-      return { success: false, error: `학부모 연락처가 없습니다. (학생: ${student.name})` };
+      logToFile(`[중단] 연락망 연락처가 없습니다. (회원: ${student.name})`);
+      return { success: false, error: `연락망 연락처가 없습니다. (회원: ${student.name})` };
     }
 
     // 3. 메시지 치환
@@ -71,7 +71,7 @@ export async function sendAttendanceSMS(studentId: number, type: 'IN' | 'OUT') {
     
     const message = template
       .replace('{name}', student.name)
-      .replace('{parent}', student.parent_name || '학부모님')
+      .replace('{parent}', student.parent_name || '연락망님')
       .replace('{time}', timeStr);
 
     logToFile(`[준비] 수신처: ${student.parent_phone}, 내용: ${message}`);
@@ -79,7 +79,7 @@ export async function sendAttendanceSMS(studentId: number, type: 'IN' | 'OUT') {
     // 4. Google 메시지 웹 자동화 발송
     const result = await gmAutomation.sendSMS(student.parent_phone, message);
 
-    // 5. 결과 기록 (가장 최근의 해당 학생 출결 로그 업데이트)
+    // 5. 결과 기록 (가장 최근의 해당 회원 근태 로그 업데이트)
     try {
       const lastLogRes = await executeSQL(`
         SELECT id FROM attendance_logs 
@@ -91,9 +91,9 @@ export async function sendAttendanceSMS(studentId: number, type: 'IN' | 'OUT') {
       if (lastLogRes.rows && lastLogRes.rows.length > 0) {
         const logId = lastLogRes.rows[0].id;
         await updateRows('attendance_logs', { sms_status: status }, { ids: [logId] });
-        logToFile(`[DB 업데이트] 학생 ${studentId} (${type}) 상태: ${status} (logId: ${logId})`);
+        logToFile(`[DB 업데이트] 회원 ${studentId} (${type}) 상태: ${status} (logId: ${logId})`);
       } else {
-        logToFile(`[DB 업데이트 경고] 학생 ${studentId}의 ${type} 출결 기록을 찾을 수 없습니다.`);
+        logToFile(`[DB 업데이트 경고] 회원 ${studentId}의 ${type} 근태 기록을 찾을 수 없습니다.`);
       }
     } catch (dbErr: any) {
       logToFile(`[DB 업데이트 에러] ${dbErr.message}`);
@@ -109,7 +109,7 @@ export async function sendAttendanceSMS(studentId: number, type: 'IN' | 'OUT') {
           timestamp: localISO,
           student_id: studentId
         }]);
-        logToFile(`[사용량 로깅 성공] 학생 ${studentId} SMS`);
+        logToFile(`[사용량 로깅 성공] 회원 ${studentId} SMS`);
       } catch (e: any) {
         logToFile(`[사용량 로깅 에러] ${e.message}`);
       }
@@ -126,7 +126,7 @@ export async function sendAttendanceSMS(studentId: number, type: 'IN' | 'OUT') {
 }
 
 /**
- * 출결 기록 DB 저장 (즉시 응답용)
+ * 근태 기록 DB 저장 (즉시 응답용)
  */
 export async function createAttendanceLogs(requests: { studentId: number, type: 'IN' | 'OUT' }[], timestamp: string) {
   try {
@@ -148,7 +148,7 @@ export async function createAttendanceLogs(requests: { studentId: number, type: 
 }
 
 /**
- * 여러 명의 학생에게 일괄 출결 알림 문자 발송
+ * 여러 명의 회원에게 일괄 근태 알림 문자 발송
  */
 export async function sendAttendanceSMSBatch(requests: { studentId: number, type: 'IN' | 'OUT' }[], timestamp?: string) {
   if (requests.length === 0) return { success: true, count: 0 };
@@ -181,12 +181,12 @@ export async function sendAttendanceSMSBatch(requests: { studentId: number, type
       try {
         const { studentId, type } = req;
         
-        // 학생 정보 조회
+        // 회원 정보 조회
         const studentRes = await executeSQL(`SELECT name, parent_phone, parent_name FROM students WHERE id = ${studentId}`);
         const student = studentRes.rows?.[0];
         
         if (!student || !student.parent_phone) {
-          logToFile(`[배치/스킵] 학생 정보 또는 번호 없음 (ID: ${studentId})`);
+          logToFile(`[배치/스킵] 회원 정보 또는 번호 없음 (ID: ${studentId})`);
           continue;
         }
 
@@ -194,7 +194,7 @@ export async function sendAttendanceSMSBatch(requests: { studentId: number, type
         const timeStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
         const message = (type === 'IN' ? templateIn : templateOut)
           .replace('{name}', student.name)
-          .replace('{parent}', student.parent_name || '학부모님')
+          .replace('{parent}', student.parent_name || '연락망님')
           .replace('{time}', timeStr);
 
         // 발송

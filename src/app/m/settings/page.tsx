@@ -192,7 +192,7 @@ export default function MobileSettingsPage() {
         {/* Attendance Automation */}
         <section>
           <h2 className="text-sm font-bold text-slate-500 mb-3 px-2 uppercase tracking-wider flex items-center gap-2">
-            <RefreshCw size={14} /> 출결 자동화 설정
+            <RefreshCw size={14} /> 근태 자동화 설정
           </h2>
           <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-5 flex flex-col gap-5">
             <div className="flex items-center justify-between">

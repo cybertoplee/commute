@@ -52,7 +52,7 @@ export async function POST(request: Request) {
         const duplicate = checkResult.rows.find((r: any) => r.id !== parseInt(id, 10));
         if (duplicate) {
           const birthInfo = birth_date ? `(생일: ${birth_date})` : '';
-          throw new Error(`이미 '${rowData.name}' ${birthInfo} 학생이 등록되어 있습니다.`);
+          throw new Error(`이미 '${rowData.name}' ${birthInfo} 회원이 등록되어 있습니다.`);
         }
       }
     }
